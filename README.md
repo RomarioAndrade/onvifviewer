@@ -68,6 +68,12 @@ On other distributions install the equivalent packages. The optional
 `KDSoapWSDiscoveryClient` library enables automatic discovery of cameras on the
 local network; if it is not available the rest of the application still builds.
 
+### Windows
+
+A native Windows build is supported with Qt 6 and KDE Frameworks 6. See
+[the Windows build guide](windows/README.md) for dependencies, PowerShell build
+and deployment instructions.
+
 ### Build
 
 Then build ONVIFViewer using CMake:
@@ -118,6 +124,5 @@ camera does not honour that, try **RTSP over HTTP**.
 
 ## Attribution 
 Google Play and the Google Play logo are trademarks of Google LLC.
-
 
 

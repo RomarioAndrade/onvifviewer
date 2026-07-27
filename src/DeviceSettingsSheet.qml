@@ -57,7 +57,7 @@ Kirigami.OverlaySheet {
     FolderDialog {
         id: recordingFolderDialog
         title: i18n("Choose recording folder")
-        currentFolder: deviceManager.recordingFolder ? Qt.resolvedUrl("file://" + deviceManager.recordingFolder) : ""
+        currentFolder: deviceManager.recordingFolderUrl
         onAccepted: deviceManager.recordingFolder = selectedFolder
     }
 

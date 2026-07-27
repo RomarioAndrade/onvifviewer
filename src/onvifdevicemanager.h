@@ -18,6 +18,7 @@
 #define ONVIFDEVICEMANAGER_H
 
 #include <QObject>
+#include <QUrl>
 
 class OnvifDevice;
 
@@ -29,6 +30,7 @@ class OnvifDeviceManager : public QObject
     // Folder where recordings are written, shared by all cameras. Persisted in
     // QSettings; defaults to the user's Movies location.
     Q_PROPERTY(QString recordingFolder READ recordingFolder WRITE setRecordingFolder NOTIFY recordingFolderChanged)
+    Q_PROPERTY(QUrl recordingFolderUrl READ recordingFolderUrl NOTIFY recordingFolderChanged)
     // Length of each recording segment in minutes, shared by all cameras.
     // Persisted in QSettings; 0 means "don't split" (one continuous file).
     Q_PROPERTY(int recordingSegmentMinutes READ recordingSegmentMinutes WRITE setRecordingSegmentMinutes NOTIFY recordingSegmentMinutesChanged)
@@ -43,6 +45,7 @@ public:
     int size();
 
     QString recordingFolder() const;
+    QUrl recordingFolderUrl() const;
     void setRecordingFolder(const QString& folder);
 
     int recordingSegmentMinutes() const;

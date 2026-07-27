@@ -34,7 +34,11 @@ OnvifRecorder::~OnvifRecorder()
     if (m_process) {
         m_process->disconnect(this);
         if (m_process->state() != QProcess::NotRunning) {
-            m_process->terminate();
+            // ffmpeg's interactive "q" command finalizes the container on all
+            // supported platforms, including Windows where terminate() is a
+            // hard process termination.
+            m_process->write("q\n");
+            m_process->closeWriteChannel();
             if (!m_process->waitForFinished(3000)) {
                 m_process->kill();
                 m_process->waitForFinished(1000);
@@ -106,7 +110,6 @@ bool OnvifRecorder::start(const QUrl& streamUri, const QString& folder, const QS
     // any camera codec (H.264/H.265 video, AAC/G.711 audio) is captured without
     // re-encoding. Matroska stays playable even if the process is interrupted.
     QStringList args = QStringList()
-        << QStringLiteral("-nostdin")
         << QStringLiteral("-loglevel") << QStringLiteral("error")
         << QStringLiteral("-rtsp_transport") << QStringLiteral("tcp")
         << QStringLiteral("-i") << streamUri.toString(QUrl::FullyEncoded)
@@ -148,8 +151,7 @@ bool OnvifRecorder::start(const QUrl& streamUri, const QString& folder, const QS
     });
     connect(m_process, &QProcess::finished, this,
             [this](int exitCode, QProcess::ExitStatus status) {
-        // A clean stop (we sent SIGTERM) makes ffmpeg exit non-zero, which is
-        // expected; only surface an error when it died on its own.
+        // Only surface an error when ffmpeg stopped on its own.
         if (!m_stopRequested && !(status == QProcess::NormalExit && exitCode == 0)) {
             const QString details = QString::fromUtf8(m_process->readAllStandardError()).trimmed();
             setErrorString(details.isEmpty()
@@ -170,11 +172,11 @@ void OnvifRecorder::stop()
         return;
     }
     m_stopRequested = true;
-    // SIGTERM makes ffmpeg write the file trailer and exit cleanly. Arm a
-    // non-blocking fallback that hard-kills it if it ignores the signal; the
-    // timer is bound to the process, so it is cancelled if the process is gone.
+    // The interactive quit command makes ffmpeg write the file trailer and
+    // works on both Unix and Windows. Keep a non-blocking hard-kill fallback.
     QProcess* proc = m_process;
-    proc->terminate();
+    proc->write("q\n");
+    proc->closeWriteChannel();
     QTimer::singleShot(4000, proc, [proc]() {
         if (proc->state() != QProcess::NotRunning) {
             proc->kill();

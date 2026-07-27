@@ -45,12 +45,19 @@ QString OnvifDeviceManager::recordingFolder() const
     return m_recordingFolder;
 }
 
+QUrl OnvifDeviceManager::recordingFolderUrl() const
+{
+    return QUrl::fromLocalFile(m_recordingFolder);
+}
+
 void OnvifDeviceManager::setRecordingFolder(const QString& folder)
 {
     QString path = folder;
-    // The QML FolderDialog hands back a file:// URL; store a plain local path.
-    if (path.startsWith(QLatin1String("file://"))) {
-        path = QUrl(path).toLocalFile();
+    // FolderDialog returns a URL. QUrl handles Windows drive letters and UNC
+    // paths correctly, unlike manually removing a "file://" prefix.
+    const QUrl folderUrl(folder);
+    if (folderUrl.isLocalFile()) {
+        path = folderUrl.toLocalFile();
     }
     if (m_recordingFolder == path) {
         return;
