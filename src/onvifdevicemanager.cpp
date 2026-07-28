@@ -38,6 +38,7 @@ OnvifDeviceManager::OnvifDeviceManager(QObject* parent) :
     m_recordingFolder = settings.value("recording/folder",
         QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)).toString();
     m_recordingSegmentMinutes = settings.value("recording/segmentMinutes", 15).toInt();
+    m_recordSubstream = settings.value("recording/substream", false).toBool();
 }
 
 QString OnvifDeviceManager::recordingFolder() const
@@ -85,6 +86,22 @@ void OnvifDeviceManager::setRecordingSegmentMinutes(int minutes)
     QSettings settings;
     settings.setValue("recording/segmentMinutes", minutes);
     emit recordingSegmentMinutesChanged(m_recordingSegmentMinutes);
+}
+
+bool OnvifDeviceManager::recordSubstream() const
+{
+    return m_recordSubstream;
+}
+
+void OnvifDeviceManager::setRecordSubstream(bool enabled)
+{
+    if (m_recordSubstream == enabled) {
+        return;
+    }
+    m_recordSubstream = enabled;
+    QSettings settings;
+    settings.setValue("recording/substream", enabled);
+    emit recordSubstreamChanged(m_recordSubstream);
 }
 
 void OnvifDeviceManager::loadDevices()

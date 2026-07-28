@@ -271,6 +271,13 @@ Kirigami.OverlaySheet {
                     return value === 0 ? i18n("Don't split") : i18n("%1 min", value)
                 }
             }
+            Switch {
+                Kirigami.FormData.label: i18n("Record substream:")
+                visible: !sheet.isSofia
+                checked: deviceManager.recordSubstream
+                onToggled: deviceManager.recordSubstream = checked
+                text: i18n("Smaller files (lower resolution)")
+            }
             Kirigami.Separator {
                 Kirigami.FormData.isSection: true
                 Kirigami.FormData.label: i18n("Camera properties")

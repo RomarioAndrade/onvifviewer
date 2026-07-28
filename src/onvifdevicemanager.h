@@ -34,6 +34,9 @@ class OnvifDeviceManager : public QObject
     // Length of each recording segment in minutes, shared by all cameras.
     // Persisted in QSettings; 0 means "don't split" (one continuous file).
     Q_PROPERTY(int recordingSegmentMinutes READ recordingSegmentMinutes WRITE setRecordingSegmentMinutes NOTIFY recordingSegmentMinutesChanged)
+    // Record the camera's substream (lowest-resolution profile) instead of the
+    // previewed stream, for smaller files. Shared by all cameras; persisted.
+    Q_PROPERTY(bool recordSubstream READ recordSubstream WRITE setRecordSubstream NOTIFY recordSubstreamChanged)
 public:
     explicit OnvifDeviceManager(QObject* parent = nullptr);
 
@@ -51,12 +54,16 @@ public:
     int recordingSegmentMinutes() const;
     void setRecordingSegmentMinutes(int minutes);
 
+    bool recordSubstream() const;
+    void setRecordSubstream(bool enabled);
+
     OnvifDevice* createNewDevice();
 
 signals:
     void deviceListChanged(const QList<OnvifDevice*>& deviceList);
     void recordingFolderChanged(const QString& recordingFolder);
     void recordingSegmentMinutesChanged(int recordingSegmentMinutes);
+    void recordSubstreamChanged(bool recordSubstream);
 
 public slots:
     void loadDevices();
@@ -66,6 +73,7 @@ private:
     QList<OnvifDevice*> m_deviceList;
     QString m_recordingFolder;
     int m_recordingSegmentMinutes = 15;
+    bool m_recordSubstream = false;
 };
 
 #endif // ONVIFDEVICEMANAGER_H

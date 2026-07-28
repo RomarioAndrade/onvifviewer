@@ -45,6 +45,12 @@ public:
 
     void selectProfile(const OnvifMediaProfile& profile);
 
+    // Fetch the stream URI of an arbitrary profile without touching the selected
+    // profile or its cached URI, so a recording can use a different profile
+    // (e.g. the substream) than the one shown in the live preview. The result
+    // arrives through recordStreamUriAvailable / recordStreamUriError.
+    void requestStreamUri(const OnvifMediaProfile& profile);
+
     bool supportsSnapshotUri() const;
     QUrl getSnapshotUri() const;
     QUrl getStreamUri() const;
@@ -56,6 +62,9 @@ signals:
     void supportsSnapshotUriAvailable(bool supportsSnapshotUri);
     void snapshotUriAvailable(const QUrl& snapshotUri);
     void streamUriAvailable(const QUrl& streamUri);
+    // Result of requestStreamUri(); independent of the preview's streamUri.
+    void recordStreamUriAvailable(const QUrl& streamUri);
+    void recordStreamUriError();
     // Emitted once the requests issued by connectToService() have completed.
     void connectToServiceFinished();
 };

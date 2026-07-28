@@ -19,6 +19,7 @@
 
 #include <QDebug>
 #include <QUrl>
+#include <KDSoapClient/KDSoapJob.h>
 #include "wsdl_media2.h"
 
 using namespace OnvifSoapMedia2;
@@ -147,6 +148,37 @@ void OnvifMedia2Service::selectProfile(const OnvifMediaProfile& profile)
     }
     d->device->d_ptr->updateSoapCredentials(d->soapService.clientInterface());
     d->soapService.asyncGetStreamUri(requestStream);
+}
+
+void OnvifMedia2Service::requestStreamUri(const OnvifMediaProfile& profile)
+{
+    Q_D(OnvifMedia2Service);
+
+    TR2__GetStreamUri request;
+    request.setProfileToken(profile.token());
+    if (!d->preferredVideoStreamProtocol.isEmpty()) {
+        request.setProtocol(d->preferredVideoStreamProtocol);
+    }
+
+    // A one-shot job keeps this request separate from the shared getStreamUri
+    // slot, so it never overwrites the selected profile's cached streamUri.
+    auto* job = new OnvifSoapMedia2::GetStreamUriJob(&d->soapService, this);
+    job->setParameters(request);
+    connect(job, &KDSoapJob::finished, this, [this, d](KDSoapJob* baseJob) {
+        auto* streamJob = static_cast<OnvifSoapMedia2::GetStreamUriJob*>(baseJob);
+        if (streamJob->isFault()) {
+            emit recordStreamUriError();
+            return;
+        }
+        QUrl uri(streamJob->resultParameters().uri().trimmed());
+        d->device->d_ptr->updateUrlHost(&uri);
+        if (uri.userInfo().isEmpty()) {
+            d->device->d_ptr->updateUrlCredentials(&uri);
+        }
+        emit recordStreamUriAvailable(uri);
+    });
+    d->device->d_ptr->updateSoapCredentials(d->soapService.clientInterface());
+    job->start();
 }
 
 bool OnvifMedia2Service::supportsSnapshotUri() const

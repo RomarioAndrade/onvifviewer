@@ -19,6 +19,7 @@
 
 #include <QDebug>
 #include <QUrl>
+#include <KDSoapClient/KDSoapJob.h>
 #include "wsdl_media.h"
 
 using namespace OnvifSoapMedia;
@@ -177,6 +178,57 @@ void OnvifMediaService::selectProfile(const OnvifMediaProfile& profile)
     }
     d->device->d_ptr->updateSoapCredentials(d->soapService.clientInterface());
     d->soapService.asyncGetStreamUri(requestStream);
+}
+
+void OnvifMediaService::requestStreamUri(const OnvifMediaProfile& profile)
+{
+    Q_D(OnvifMediaService);
+
+    OnvifSoapMedia::TRT__GetStreamUri request;
+    request.setProfileToken(profile.token());
+    // Mirror the transport selection selectProfile() applies.
+    if (d->preferredVideoStreamProtocol == "RtspOverHttp") {
+        OnvifSoapMedia::TT__StreamSetup streamSetup;
+        streamSetup.setStream(OnvifSoapMedia::TT__StreamType::RTP_Unicast);
+        OnvifSoapMedia::TT__Transport transport;
+        transport.setProtocol(OnvifSoapMedia::TT__TransportProtocol::HTTP);
+        streamSetup.setTransport(transport);
+        request.setStreamSetup(streamSetup);
+    } else if (d->preferredVideoStreamProtocol == "RtspUnicast") {
+        OnvifSoapMedia::TT__StreamSetup streamSetup;
+        streamSetup.setStream(OnvifSoapMedia::TT__StreamType::RTP_Unicast);
+        OnvifSoapMedia::TT__Transport transport;
+        transport.setProtocol(OnvifSoapMedia::TT__TransportProtocol::UDP);
+        streamSetup.setTransport(transport);
+        request.setStreamSetup(streamSetup);
+    } else if (d->preferredVideoStreamProtocol == "RTSP") {
+        OnvifSoapMedia::TT__StreamSetup streamSetup;
+        streamSetup.setStream(OnvifSoapMedia::TT__StreamType::RTP_Unicast);
+        OnvifSoapMedia::TT__Transport transport;
+        transport.setProtocol(OnvifSoapMedia::TT__TransportProtocol::RTSP);
+        streamSetup.setTransport(transport);
+        request.setStreamSetup(streamSetup);
+    }
+
+    // A one-shot job keeps this request separate from the shared getStreamUri
+    // slot, so it never overwrites the selected profile's cached streamUri.
+    auto* job = new OnvifSoapMedia::GetStreamUriJob(&d->soapService, this);
+    job->setParameters(request);
+    connect(job, &KDSoapJob::finished, this, [this, d](KDSoapJob* baseJob) {
+        auto* streamJob = static_cast<OnvifSoapMedia::GetStreamUriJob*>(baseJob);
+        if (streamJob->isFault()) {
+            emit recordStreamUriError();
+            return;
+        }
+        QUrl uri(streamJob->resultParameters().mediaUri().uri().trimmed());
+        d->device->d_ptr->updateUrlHost(&uri);
+        if (uri.userInfo().isEmpty()) {
+            d->device->d_ptr->updateUrlCredentials(&uri);
+        }
+        emit recordStreamUriAvailable(uri);
+    });
+    d->device->d_ptr->updateSoapCredentials(d->soapService.clientInterface());
+    job->start();
 }
 
 bool OnvifMediaService::supportsSnapshotUri() const

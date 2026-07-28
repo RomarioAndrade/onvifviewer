@@ -20,13 +20,18 @@ import QtQuick.Controls as QQC2
 import net.meijn.onvifviewer 1.0
 
 Item {
+    id: viewer
+
     property OnvifDevice camera
     property int snapshotInterval: 1000
     property real aspectRatio: snapshotViewer.aspectRatio
     property bool loadStream: true
     // Preview audio, off by default (kept muted in the grid; the single view
     // exposes a toggle). Only the ONVIF backend carries an audio track.
-    property alias muted: streamViewer.muted
+    property bool muted: true
+
+    readonly property bool useMpv: camera && camera.deviceType === "sofia" && mpvAvailable
+    readonly property var activeStreamViewer: useMpv ? mpvStreamViewer : streamViewer
 
     // The stream sits at the bottom of the stack and must stay "visible" (part
     // of the scene) even before the first frame arrives. Qt6 only runs the
@@ -36,23 +41,42 @@ Item {
     OnvifStreamViewer {
         id: streamViewer
         anchors.fill: parent
-        streamUri: (loadStream && camera) ? camera.streamUri : ""
-        visible: loadStream && String(streamUri).length > 0
+        streamUri: (!useMpv && loadStream && camera) ? camera.streamUri : ""
+        muted: parent.muted
+        visible: !useMpv && loadStream && String(streamUri).length > 0
     }
+
+    Loader {
+        id: mpvLoader
+        anchors.fill: parent
+        active: useMpv
+        source: "SofiaMpvViewer.qml"
+        onLoaded: {
+            item.streamUri = Qt.binding(function() {
+                return (viewer.loadStream && viewer.camera) ? viewer.camera.streamUri : ""
+            })
+            item.muted = Qt.binding(function() { return viewer.muted })
+        }
+    }
+
+    readonly property var mpvStreamViewer: mpvLoader.item
 
     OnvifSnapshotViewer {
         id: snapshotViewer
         anchors.fill: parent
-        interval: streamViewer.isStreamAvailable() ? -1 : streamViewer.hasError ? 0 : snapshotInterval
+        interval: activeStreamViewer && activeStreamViewer.isStreamAvailable()
+                  ? -1 : activeStreamViewer && activeStreamViewer.hasError ? 0 : snapshotInterval
         downloader: camera ? camera.snapshotDownloader : null
-        visible: snapshotViewer.isSnapShotAvailable && !streamViewer.isStreamAvailable()
+        visible: snapshotViewer.isSnapShotAvailable &&
+                 !(activeStreamViewer && activeStreamViewer.isStreamAvailable())
     }
 
     QQC2.Label {
         id: loadingLabel
         readonly property string snapshotError: (camera && camera.snapshotDownloader) ? camera.snapshotDownloader.error : ""
         text: snapshotError ? i18n("Snapshot unavailable") : i18n("Loading…")
-        visible: !snapshotViewer.visible && !streamViewer.isStreamAvailable()
+        visible: !snapshotViewer.visible &&
+                 !(activeStreamViewer && activeStreamViewer.isStreamAvailable())
         wrapMode: Text.Wrap
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter

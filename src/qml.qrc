@@ -7,6 +7,7 @@
         <file>CameraStatusBadge.qml</file>
         <file>OnvifCameraViewer.qml</file>
         <file>OnvifStreamViewer.qml</file>
+        <file>SofiaMpvViewer.qml</file>
         <file>MainPage.qml</file>
         <file>CameraGridView.qml</file>
         <file>CameraSingleView.qml</file>

@@ -53,7 +53,7 @@ On Debian/Ubuntu based distributions you can install the build dependencies with
         build-essential cmake extra-cmake-modules gettext \
         qt6-base-dev qt6-declarative-dev qt6-svg-dev qt6-multimedia-dev \
         libkf6coreaddons-dev libkf6i18n-dev libkf6xmlgui-dev libkirigami-dev \
-        libkdsoap-dev libkdsoapwsdiscoveryclient-dev
+        libkdsoap-dev libkdsoapwsdiscoveryclient-dev libmpv-dev
 
 To run the application you also need these QML runtime modules and the icon theme:
 
@@ -66,7 +66,10 @@ To run the application you also need these QML runtime modules and the icon them
 
 On other distributions install the equivalent packages. The optional
 `KDSoapWSDiscoveryClient` library enables automatic discovery of cameras on the
-local network; if it is not available the rest of the application still builds.
+local network. The optional `libmpv` library enables the low-latency video
+renderer used automatically by Sofia/XMEye cameras. If either optional library
+is unavailable, the rest of the application still builds; Sofia video falls
+back to Qt Multimedia when libmpv is absent.
 
 ### Windows
 
@@ -124,5 +127,4 @@ camera does not honour that, try **RTSP over HTTP**.
 
 ## Attribution 
 Google Play and the Google Play logo are trademarks of Google LLC.
-
 

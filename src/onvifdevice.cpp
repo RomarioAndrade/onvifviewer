@@ -101,18 +101,93 @@ QString OnvifDevice::recordingError() const
     return m_recorder->errorString();
 }
 
-void OnvifDevice::startRecording(const QString& folder, int segmentSeconds)
+void OnvifDevice::startRecording(const QString& folder, int segmentSeconds, bool preferSubstream)
 {
     if (isSofia()) {
         return; // ONVIF only for now.
     }
-    const QString baseName = m_deviceName.isEmpty() ? m_hostName : m_deviceName;
-    m_recorder->start(streamUri(), folder, baseName, segmentSeconds);
+    if (m_recorder->isRecording() || m_recordRequestInFlight) {
+        return;
+    }
+    m_pendingRecordFolder = folder;
+    m_pendingRecordSegmentSeconds = segmentSeconds;
+
+    if (preferSubstream) {
+        const OnvifMediaProfile sub = substreamProfile();
+        // Only take the substream path when it is a different profile than the
+        // one already streaming; otherwise the current URI is exactly right.
+        if (!sub.token().isEmpty() && sub.token() != selectedProfileToken()) {
+            if (m_recordUriCache.contains(sub.token())) {
+                beginRecording(m_recordUriCache.value(sub.token()));
+                return;
+            }
+            m_pendingRecordProfileToken = sub.token();
+            m_recordRequestInFlight = true;
+            if (auto* media2Service = m_connection.getMedia2Service()) {
+                media2Service->requestStreamUri(sub);
+                return;
+            }
+            if (auto* mediaService = m_connection.getMediaService()) {
+                mediaService->requestStreamUri(sub);
+                return;
+            }
+            // No media service to ask; fall back to the current stream.
+            m_recordRequestInFlight = false;
+            m_pendingRecordProfileToken.clear();
+        }
+    }
+    beginRecording(streamUri());
 }
 
 void OnvifDevice::stopRecording()
 {
     m_recorder->stop();
+}
+
+OnvifMediaProfile OnvifDevice::substreamProfile() const
+{
+    // With a single profile there is nothing to switch to.
+    if (m_profileList.size() < 2) {
+        return OnvifMediaProfile();
+    }
+    OnvifMediaProfile smallest = m_profileList.first();
+    for (const auto& profile : m_profileList) {
+        if (profile.resolutionPixels() < smallest.resolutionPixels()) {
+            smallest = profile;
+        }
+    }
+    return smallest;
+}
+
+void OnvifDevice::beginRecording(const QUrl& uri)
+{
+    const QString baseName = m_deviceName.isEmpty() ? m_hostName : m_deviceName;
+    m_recorder->start(uri, m_pendingRecordFolder, baseName, m_pendingRecordSegmentSeconds);
+}
+
+void OnvifDevice::onRecordStreamUriReady(const QUrl& streamUri)
+{
+    if (!m_recordRequestInFlight) {
+        return; // No request pending (late/duplicate reply); ignore.
+    }
+    m_recordRequestInFlight = false;
+    if (!m_pendingRecordProfileToken.isEmpty()) {
+        m_recordUriCache.insert(m_pendingRecordProfileToken, streamUri);
+        m_pendingRecordProfileToken.clear();
+    }
+    beginRecording(streamUri);
+}
+
+void OnvifDevice::onRecordStreamUriFailed()
+{
+    if (!m_recordRequestInFlight) {
+        return;
+    }
+    m_recordRequestInFlight = false;
+    m_pendingRecordProfileToken.clear();
+    // Couldn't resolve the substream URL; record the current stream instead so
+    // the user still gets a recording.
+    beginRecording(streamUri());
 }
 
 QString OnvifDevice::deviceType() const
@@ -317,6 +392,10 @@ void OnvifDevice::servicesAvailable()
                 this, &OnvifDevice::snapshotUriChanged);
         connect(media2Service, &OnvifMedia2Service::snapshotUriAvailable,
                 m_cachedSnapshotDownloader, &OnvifSnapshotDownloader::setSnapshotUri);
+        connect(media2Service, &OnvifMedia2Service::recordStreamUriAvailable,
+                this, &OnvifDevice::onRecordStreamUriReady);
+        connect(media2Service, &OnvifMedia2Service::recordStreamUriError,
+                this, &OnvifDevice::onRecordStreamUriFailed);
     } else if (mediaService) {
         mediaService->setPreferredVideoStreamProtocol(preferredVideoStreamProtocol());
         connect(mediaService, &OnvifMediaService::profileListAvailable,
@@ -329,6 +408,10 @@ void OnvifDevice::servicesAvailable()
                 this, &OnvifDevice::snapshotUriChanged);
         connect(mediaService, &OnvifMediaService::snapshotUriAvailable,
                 m_cachedSnapshotDownloader, &OnvifSnapshotDownloader::setSnapshotUri);
+        connect(mediaService, &OnvifMediaService::recordStreamUriAvailable,
+                this, &OnvifDevice::onRecordStreamUriReady);
+        connect(mediaService, &OnvifMediaService::recordStreamUriError,
+                this, &OnvifDevice::onRecordStreamUriFailed);
     }
 }
 
@@ -369,6 +452,8 @@ void OnvifDevice::profileListAvailable(const QList<OnvifMediaProfile>& profileLi
     auto sortedProfileList = profileList;
     std::sort(sortedProfileList.begin(), sortedProfileList.end(), mediaProfileLessThan);
     m_profileList = sortedProfileList;
+    // Fresh profile set: previously resolved record URIs may be stale.
+    m_recordUriCache.clear();
     emit profilesChanged();
 
     // Honour the user's saved choice if it is still offered, otherwise pick the

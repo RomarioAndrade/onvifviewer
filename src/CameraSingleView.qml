@@ -110,7 +110,7 @@ Item {
                     if (selectedDevice.isRecording)
                         selectedDevice.stopRecording()
                     else
-                        selectedDevice.startRecording(deviceManager.recordingFolder, deviceManager.recordingSegmentMinutes * 60)
+                        selectedDevice.startRecording(deviceManager.recordingFolder, deviceManager.recordingSegmentMinutes * 60, deviceManager.recordSubstream)
                 }
                 QQC2.ToolTip.text: text
                 QQC2.ToolTip.visible: hovered

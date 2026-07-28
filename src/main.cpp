@@ -27,6 +27,8 @@
 #include <QQmlFileSelector>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QQuickWindow>
+#include <clocale>
 #include "onvifdevicediscover.h"
 #include "onvifdevicemanager.h"
 #include "onvifdevicemanagermodel.h"
@@ -34,6 +36,9 @@
 #include "onvifdeviceinformation.h"
 #include "onvifsnapshotdownloader.h"
 #include "onvifsnapshotviewer.h"
+#ifdef WITH_MPV
+#include "mpvvideoitem.h"
+#endif
 #include "version.h"
 
 Q_DECL_EXPORT int main(int argc, char* argv[])
@@ -47,6 +52,16 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
     }
 
     QApplication app(argc, argv);
+
+#ifdef WITH_MPV
+    // libmpv requires a locale-independent decimal separator. QApplication
+    // has already initialized the process locale at this point, so override
+    // only numeric parsing. QLocale remains available to the UI.
+    std::setlocale(LC_NUMERIC, "C");
+
+    // QQuickFramebufferObject and libmpv's render API share an OpenGL context.
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+#endif
 
     // Use the KDE desktop style for QtQuick Controls, which Kirigami expects.
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
@@ -93,6 +108,9 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
     qmlRegisterType<OnvifDeviceInformation> ("net.meijn.onvifviewer", 1, 0, "OnvifDeviceInformation");
     qmlRegisterType<OnvifSnapshotDownloader> ("net.meijn.onvifviewer", 1, 0, "OnvifSnapshotDownloader");
     qmlRegisterType<OnvifSnapshotViewer> ("net.meijn.onvifviewer", 1, 0, "OnvifSnapshotViewer");
+#ifdef WITH_MPV
+    qmlRegisterType<MpvVideoItem> ("net.meijn.onvifviewer", 1, 0, "MpvVideo");
+#endif
 
     OnvifDeviceDiscover deviceDiscover;
     deviceDiscover.start();
@@ -110,6 +128,13 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
     engine.rootContext()->setContextProperty("deviceManagerModel", &deviceManagerModel);
     engine.rootContext()->setContextProperty("deviceManager", &deviceManager);
     engine.rootContext()->setContextProperty("deviceDiscover", &deviceDiscover);
+    engine.rootContext()->setContextProperty("mpvAvailable",
+#ifdef WITH_MPV
+                                             true
+#else
+                                             false
+#endif
+    );
     engine.rootContext()->setContextProperty(QStringLiteral("onvifviewerAboutData"), QVariant::fromValue(KAboutData::applicationData()));
 
     engine.load(QUrl(QStringLiteral("qrc:/main.qml")));
