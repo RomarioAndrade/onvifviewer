@@ -100,6 +100,42 @@ Item {
                 QQC2.ToolTip.text: text
                 QQC2.ToolTip.visible: hovered
             }
+            // Digital zoom/pan. The state is stored per camera, so switching
+            // away and back restores the same crop.
+            QQC2.ToolButton {
+                visible: selectedDevice !== null
+                enabled: selectedDevice && selectedDevice.zoomFactor > 1.0001
+                icon.name: "zoom-out"
+                text: i18n("Zoom out")
+                display: QQC2.AbstractButton.IconOnly
+                onClicked: viewerItem.zoomBy(1 / 1.25)
+                QQC2.ToolTip.text: text
+                QQC2.ToolTip.visible: hovered
+            }
+            QQC2.Label {
+                visible: selectedDevice && selectedDevice.zoomFactor > 1.0001
+                text: Math.round(selectedDevice.zoomFactor * 100) + "%"
+                font.bold: true
+            }
+            QQC2.ToolButton {
+                visible: selectedDevice !== null
+                enabled: selectedDevice && selectedDevice.zoomFactor < 8
+                icon.name: "zoom-in"
+                text: i18n("Zoom in")
+                display: QQC2.AbstractButton.IconOnly
+                onClicked: viewerItem.zoomBy(1.25)
+                QQC2.ToolTip.text: text
+                QQC2.ToolTip.visible: hovered
+            }
+            QQC2.ToolButton {
+                visible: selectedDevice && selectedDevice.zoomFactor > 1.0001
+                icon.name: "zoom-original"
+                text: i18n("Reset zoom and pan")
+                display: QQC2.AbstractButton.IconOnly
+                onClicked: selectedDevice.resetView()
+                QQC2.ToolTip.text: text
+                QQC2.ToolTip.visible: hovered
+            }
             QQC2.ToolButton {
                 visible: selectedDevice && selectedDevice.canRecord
                 icon.name: selectedDevice && selectedDevice.isRecording ? "media-playback-stop" : "media-record"
@@ -185,6 +221,7 @@ Item {
             objectName: "cameraViewer"
             camera: selectedDevice
             muted: singleView.audioMuted
+            interactive: true
             visible: selectedDevice && !selectedDevice.errorString
             Layout.fillHeight: true
             Layout.fillWidth: true

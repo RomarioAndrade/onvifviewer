@@ -20,13 +20,52 @@ import QtQuick.Controls as QQC2
 import net.meijn.onvifviewer 1.0
 
 Item {
+    id: cameraViewerRoot
+
     property OnvifDevice camera
     property int snapshotInterval: 1000
     property real aspectRatio: snapshotViewer.aspectRatio
     property bool loadStream: true
+    // Enables wheel-zoom and drag-pan; only the single-camera view turns this
+    // on so clicking a grid tile still selects the camera.
+    property bool interactive: false
     // Preview audio, off by default (kept muted in the grid; the single view
     // exposes a toggle). Only the ONVIF backend carries an audio track.
     property alias muted: streamViewer.muted
+
+    readonly property real minZoom: 1.0
+    readonly property real maxZoom: 8.0
+
+    function clamp(value, lower, upper) {
+        return Math.max(lower, Math.min(upper, value))
+    }
+
+    // Zoom while keeping the frame point under (anchorX, anchorY) fixed.
+    function zoomTo(newZoom, anchorX, anchorY) {
+        if (!camera)
+            return
+        var z0 = camera.zoomFactor
+        var z1 = clamp(newZoom, minZoom, maxZoom)
+        if (Math.abs(z1 - z0) < 0.0001)
+            return
+
+        var cX = anchorX - width / 2
+        var cY = anchorY - height / 2
+        var t0x = camera.panX * streamViewer.maxPanX
+        var t0y = camera.panY * streamViewer.maxPanY
+        var t1x = cX - z1 * (cX - t0x) / z0
+        var t1y = cY - z1 * (cY - t0y) / z0
+
+        camera.zoomFactor = z1
+        // maxPan* depends on the new zoom, so read it after setting zoom.
+        camera.panX = streamViewer.maxPanX > 0 ? clamp(t1x / streamViewer.maxPanX, -1, 1) : 0
+        camera.panY = streamViewer.maxPanY > 0 ? clamp(t1y / streamViewer.maxPanY, -1, 1) : 0
+    }
+
+    function zoomBy(factor) {
+        if (camera)
+            zoomTo(camera.zoomFactor * factor, width / 2, height / 2)
+    }
 
     // The stream sits at the bottom of the stack and must stay "visible" (part
     // of the scene) even before the first frame arrives. Qt6 only runs the
@@ -37,6 +76,12 @@ Item {
         id: streamViewer
         anchors.fill: parent
         streamUri: (loadStream && camera) ? camera.streamUri : ""
+        displayRotation: camera ? camera.displayRotation : 0
+        flipHorizontal: camera ? camera.flipHorizontal : false
+        flipVertical: camera ? camera.flipVertical : false
+        zoomFactor: camera ? camera.zoomFactor : 1.0
+        panX: camera ? camera.panX : 0.0
+        panY: camera ? camera.panY : 0.0
         visible: loadStream && String(streamUri).length > 0
     }
 
@@ -45,6 +90,12 @@ Item {
         anchors.fill: parent
         interval: streamViewer.isStreamAvailable() ? -1 : streamViewer.hasError ? 0 : snapshotInterval
         downloader: camera ? camera.snapshotDownloader : null
+        displayRotation: camera ? camera.displayRotation : 0
+        flipHorizontal: camera ? camera.flipHorizontal : false
+        flipVertical: camera ? camera.flipVertical : false
+        zoomFactor: camera ? camera.zoomFactor : 1.0
+        panX: camera ? camera.panX : 0.0
+        panY: camera ? camera.panY : 0.0
         visible: snapshotViewer.isSnapShotAvailable && !streamViewer.isStreamAvailable()
     }
 
@@ -57,5 +108,43 @@ Item {
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
         anchors.fill: parent
+    }
+
+    WheelHandler {
+        enabled: cameraViewerRoot.interactive && camera !== null
+        onWheel: function(event) {
+            // Prefer the wheel delta; fall back to pixel deltas from
+            // touchpads, which report zero angle delta.
+            var delta = event.angleDelta.y
+            if (delta === 0)
+                delta = event.pixelDelta.y
+            if (delta === 0)
+                return
+            cameraViewerRoot.zoomTo(camera.zoomFactor * Math.pow(1.2, delta / 120),
+                                    event.x, event.y)
+        }
+    }
+
+    DragHandler {
+        id: panHandler
+        target: null
+        enabled: cameraViewerRoot.interactive && camera !== null
+                 && camera.zoomFactor > cameraViewerRoot.minZoom + 0.0001
+        property real startPanX: 0
+        property real startPanY: 0
+        onActiveChanged: {
+            if (active && camera) {
+                startPanX = camera.panX
+                startPanY = camera.panY
+            }
+        }
+        onTranslationChanged: {
+            if (!active || !camera)
+                return
+            if (streamViewer.maxPanX > 0)
+                camera.panX = cameraViewerRoot.clamp(startPanX + translation.x / streamViewer.maxPanX, -1, 1)
+            if (streamViewer.maxPanY > 0)
+                camera.panY = cameraViewerRoot.clamp(startPanY + translation.y / streamViewer.maxPanY, -1, 1)
+        }
     }
 }
