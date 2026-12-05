@@ -38,6 +38,15 @@ OnvifDeviceManager::OnvifDeviceManager(QObject* parent) :
     m_recordingFolder = settings.value("recording/folder",
         QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)).toString();
     m_recordingSegmentMinutes = settings.value("recording/segmentMinutes", 15).toInt();
+
+    m_saveTimer.setSingleShot(true);
+    m_saveTimer.setInterval(500);
+    connect(&m_saveTimer, &QTimer::timeout, this, &OnvifDeviceManager::saveDevices);
+}
+
+void OnvifDeviceManager::scheduleSaveDevices()
+{
+    m_saveTimer.start();
 }
 
 QString OnvifDeviceManager::recordingFolder() const
@@ -98,6 +107,12 @@ void OnvifDeviceManager::loadDevices()
         device->setPreferredVideoStreamProtocol(settings.value("preferredVideoStreamProtocol").toString());
         device->setManualStreamUri(settings.value("manualStreamUri").toString());
         device->setShowInMosaic(settings.value("showInMosaic").toBool());
+        device->setDisplayRotation(settings.value("displayRotation", 0).toInt());
+        device->setFlipHorizontal(settings.value("flipHorizontal", false).toBool());
+        device->setFlipVertical(settings.value("flipVertical", false).toBool());
+        device->setZoomFactor(settings.value("zoomFactor", 1.0).toDouble());
+        device->setPanX(settings.value("panX", 0.0).toDouble());
+        device->setPanY(settings.value("panY", 0.0).toDouble());
         device->setSelectedProfileToken(settings.value("profileToken").toString());
 
         device->connectToDevice();
@@ -121,6 +136,12 @@ void OnvifDeviceManager::saveDevices()
         settings.setValue("preferredVideoStreamProtocol", device->preferredVideoStreamProtocol());
         settings.setValue("manualStreamUri", device->manualStreamUri());
         settings.setValue("showInMosaic", device->showInMosaic());
+        settings.setValue("displayRotation", device->displayRotation());
+        settings.setValue("flipHorizontal", device->flipHorizontal());
+        settings.setValue("flipVertical", device->flipVertical());
+        settings.setValue("zoomFactor", device->zoomFactor());
+        settings.setValue("panX", device->panX());
+        settings.setValue("panY", device->panY());
         settings.setValue("profileToken", device->selectedProfileToken());
     }
     settings.endArray();
@@ -129,6 +150,14 @@ void OnvifDeviceManager::saveDevices()
 OnvifDevice* OnvifDeviceManager::createNewDevice()
 {
     auto* device = new OnvifDevice(this);
+    // Zoom/pan are adjusted interactively (outside the settings sheet), so
+    // persist them whenever they change, coalesced by m_saveTimer.
+    connect(device, &OnvifDevice::zoomFactorChanged,
+            this, &OnvifDeviceManager::scheduleSaveDevices);
+    connect(device, &OnvifDevice::panXChanged,
+            this, &OnvifDeviceManager::scheduleSaveDevices);
+    connect(device, &OnvifDevice::panYChanged,
+            this, &OnvifDeviceManager::scheduleSaveDevices);
 
     m_deviceList.append(device);
     emit deviceListChanged(m_deviceList);

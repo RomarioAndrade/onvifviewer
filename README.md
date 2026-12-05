@@ -29,9 +29,11 @@ the ONVIF specification.
 
 Features added in this fork include automatic discovery of cameras on the LAN, a
 single-screen UI with a camera sidebar, per-camera stream transport and video
-profile selection, press-and-hold PTZ control, snapshot download, an audio
-preview with a mute toggle, and recording ONVIF streams to disk (optionally
-split into time-based segments).
+profile selection, per-camera rotation and horizontal/vertical mirroring for
+sideways or upside-down cameras, remembered digital zoom and pan (wheel/drag or
+toolbar), press-and-hold PTZ control, snapshot download,
+an audio preview with a mute toggle, and recording ONVIF streams to disk
+(optionally split into time-based segments).
 
 The original author, Casper Meijn, stopped development on the upstream project;
 this fork picks it back up. Contributions are welcome — feel free to open an

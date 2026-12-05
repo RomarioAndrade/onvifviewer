@@ -506,6 +506,108 @@ void OnvifDevice::setShowInMosaic(bool showInMosaic)
     }
 }
 
+int OnvifDevice::displayRotation() const
+{
+    return m_displayRotation;
+}
+
+void OnvifDevice::setDisplayRotation(int displayRotation)
+{
+    // Only quarter turns make sense; ignore anything else (the UI only offers
+    // 0/90/180/270) and normalise negative values.
+    int normalized = ((displayRotation % 360) + 360) % 360;
+    if (normalized % 90 != 0) {
+        return;
+    }
+    if (m_displayRotation != normalized) {
+        m_displayRotation = normalized;
+        emit displayRotationChanged(m_displayRotation);
+    }
+}
+
+bool OnvifDevice::flipHorizontal() const
+{
+    return m_flipHorizontal;
+}
+
+void OnvifDevice::setFlipHorizontal(bool flipHorizontal)
+{
+    if (m_flipHorizontal != flipHorizontal) {
+        m_flipHorizontal = flipHorizontal;
+        emit flipHorizontalChanged(m_flipHorizontal);
+    }
+}
+
+bool OnvifDevice::flipVertical() const
+{
+    return m_flipVertical;
+}
+
+void OnvifDevice::setFlipVertical(bool flipVertical)
+{
+    if (m_flipVertical != flipVertical) {
+        m_flipVertical = flipVertical;
+        emit flipVerticalChanged(m_flipVertical);
+    }
+}
+
+qreal OnvifDevice::zoomFactor() const
+{
+    return m_zoomFactor;
+}
+
+void OnvifDevice::setZoomFactor(qreal zoomFactor)
+{
+    const qreal clamped = qBound(1.0, zoomFactor, 8.0);
+    if (!qFuzzyCompare(m_zoomFactor, clamped)) {
+        m_zoomFactor = clamped;
+        // At zoom 1 there is nothing to pan; keep the view centred so a later
+        // zoom-in starts from the middle again.
+        if (m_zoomFactor <= 1.0 && (m_panX != 0.0 || m_panY != 0.0)) {
+            m_panX = 0.0;
+            m_panY = 0.0;
+            emit panXChanged(m_panX);
+            emit panYChanged(m_panY);
+        }
+        emit zoomFactorChanged(m_zoomFactor);
+    }
+}
+
+qreal OnvifDevice::panX() const
+{
+    return m_panX;
+}
+
+void OnvifDevice::setPanX(qreal panX)
+{
+    const qreal clamped = qBound(-1.0, panX, 1.0);
+    if (!qFuzzyCompare(m_panX, clamped)) {
+        m_panX = clamped;
+        emit panXChanged(m_panX);
+    }
+}
+
+qreal OnvifDevice::panY() const
+{
+    return m_panY;
+}
+
+void OnvifDevice::setPanY(qreal panY)
+{
+    const qreal clamped = qBound(-1.0, panY, 1.0);
+    if (!qFuzzyCompare(m_panY, clamped)) {
+        m_panY = clamped;
+        emit panYChanged(m_panY);
+    }
+}
+
+void OnvifDevice::resetView()
+{
+    setZoomFactor(1.0); // also resets the pan offsets
+    setPanX(0.0);
+    setPanY(0.0);
+}
+
 void OnvifDevice::initByUrl(const QUrl& url)
 {
     setUserName(url.userName());

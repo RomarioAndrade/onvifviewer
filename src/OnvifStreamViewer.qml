@@ -19,12 +19,29 @@ import QtQuick
 
 Item {
     id: viewer
+    clip: true
 
     property alias streamUri: video.source
     // Preview audio, off by default. ONVIF RTSP streams carry the camera's
     // audio track; the caller flips this to let the user hear it.
     property bool muted: true
     property bool hasError: video.error !== MediaPlayer.NoError
+    // Display correction for cameras mounted sideways or upside down.
+    // Rotation is clockwise in 90 degree steps; the flips happen afterwards,
+    // in screen coordinates.
+    property int displayRotation: 0
+    property bool flipHorizontal: false
+    property bool flipVertical: false
+    // Digital zoom and pan. panX/panY are normalised: +/-1 reaches the edge of
+    // the zoomed frame. maxPan* is the pixel translation that corresponds to
+    // the edge, taking letterboxing into account.
+    property real zoomFactor: 1.0
+    property real panX: 0.0
+    property real panY: 0.0
+    readonly property real maxPanX: Math.max(0,
+        (videoOutput.contentRect.width * viewer.zoomFactor - videoOutput.width) / 2)
+    readonly property real maxPanY: Math.max(0,
+        (videoOutput.contentRect.height * viewer.zoomFactor - videoOutput.height) / 2)
 
     function isStreamAvailable() {
         return video.playbackState === MediaPlayer.PlayingState && video.hasVideo && video.source != ""
@@ -52,5 +69,29 @@ Item {
     VideoOutput {
         id: videoOutput
         anchors.fill: parent
+        // VideoOutput rotates the frame itself, so PreserveAspectFit still sees
+        // the correct (transposed) dimensions for 90/270 degree rotations.
+        orientation: viewer.displayRotation
+        // QML applies transforms first-to-last, so the flips happen first,
+        // then the zoom about the item centre, and finally the pan in screen
+        // pixels. This keeps the pan from being scaled by the zoom.
+        transform: [
+            Scale {
+                origin.x: videoOutput.width / 2
+                origin.y: videoOutput.height / 2
+                xScale: viewer.flipHorizontal ? -1 : 1
+                yScale: viewer.flipVertical ? -1 : 1
+            },
+            Scale {
+                origin.x: videoOutput.width / 2
+                origin.y: videoOutput.height / 2
+                xScale: viewer.zoomFactor
+                yScale: viewer.zoomFactor
+            },
+            Translate {
+                x: viewer.panX * viewer.maxPanX
+                y: viewer.panY * viewer.maxPanY
+            }
+        ]
     }
 }
