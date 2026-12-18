@@ -15,6 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "recordingsmodel.h"
+#include "ffmpegexecutable.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -34,7 +35,7 @@ static constexpr int kMaxConcurrentProbes = 2;
 RecordingsModel::RecordingsModel(QObject* parent) :
     QAbstractListModel(parent)
 {
-    m_ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    m_ffmpeg = ffmpegExecutable();
     m_cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
                  + QStringLiteral("/recording-thumbnails");
     QDir().mkpath(m_cacheDir);

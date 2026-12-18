@@ -15,6 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "onvifrecorder.h"
+#include "ffmpegexecutable.h"
 
 #include <QDateTime>
 #include <QDebug>
@@ -87,7 +88,7 @@ bool OnvifRecorder::start(const QUrl& streamUri, const QString& folder, const QS
         return false;
     }
 
-    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    const QString ffmpeg = ffmpegExecutable();
     if (ffmpeg.isEmpty()) {
         setErrorString(tr("ffmpeg was not found. Install it to enable recording."));
         return false;

@@ -15,6 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "sdcarddownloader.h"
+#include "ffmpegexecutable.h"
 
 #include "onvifdevice.h"
 #include "onvifrecorder.h"
@@ -167,7 +168,7 @@ void SdCardDownloader::startNext()
 
 void SdCardDownloader::startFfmpeg(const QUrl& replayUri)
 {
-    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    const QString ffmpeg = ffmpegExecutable();
     if (ffmpeg.isEmpty()) {
         finishCurrent(tr("ffmpeg was not found. Install it to download recordings."));
         return;
