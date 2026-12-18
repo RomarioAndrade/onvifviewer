@@ -24,7 +24,14 @@ Item {
 
     property OnvifDevice camera
     property int snapshotInterval: 1000
-    property real aspectRatio: snapshotViewer.aspectRatio
+    // Width / height of the displayed frame. A quarter turn swaps the source
+    // dimensions, so report the transposed ratio for 90/270 degrees.
+    property real aspectRatio: {
+        var raw = snapshotViewer.aspectRatio
+        if (!raw)
+            return 0
+        return (snapshotViewer.displayRotation % 180) !== 0 ? 1 / raw : raw
+    }
     property bool loadStream: true
     // Enables wheel-zoom and drag-pan; only the single-camera view turns this
     // on so clicking a grid tile still selects the camera.
@@ -88,7 +95,10 @@ Item {
     OnvifSnapshotViewer {
         id: snapshotViewer
         anchors.fill: parent
-        interval: streamViewer.isStreamAvailable() ? -1 : streamViewer.hasError ? 0 : snapshotInterval
+        // Hidden viewers must not keep polling snapshots either.
+        interval: !loadStream ? -1
+                : streamViewer.isStreamAvailable() ? -1
+                : streamViewer.hasError ? 0 : snapshotInterval
         downloader: camera ? camera.snapshotDownloader : null
         displayRotation: camera ? camera.displayRotation : 0
         flipHorizontal: camera ? camera.flipHorizontal : false

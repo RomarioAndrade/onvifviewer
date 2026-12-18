@@ -114,7 +114,7 @@ Item {
             }
             QQC2.Label {
                 visible: selectedDevice && selectedDevice.zoomFactor > 1.0001
-                text: Math.round(selectedDevice.zoomFactor * 100) + "%"
+                text: selectedDevice ? Math.round(selectedDevice.zoomFactor * 100) + "%" : ""
                 font.bold: true
             }
             QQC2.ToolButton {
@@ -221,6 +221,7 @@ Item {
             objectName: "cameraViewer"
             camera: selectedDevice
             muted: singleView.audioMuted
+            loadStream: singleView.visible
             interactive: true
             visible: selectedDevice && !selectedDevice.errorString
             Layout.fillHeight: true

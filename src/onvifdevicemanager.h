@@ -18,6 +18,7 @@
 #define ONVIFDEVICEMANAGER_H
 
 #include <QObject>
+#include <QSet>
 #include <QTimer>
 
 class OnvifDevice;
@@ -66,7 +67,13 @@ private slots:
     void scheduleSaveDevices();
 
 private:
+    // Write only devices the user has already persisted (loaded from settings
+    // or explicitly saved). This keeps auto-save from persisting an unsaved
+    // preview camera.
+    void savePersistedDevices();
+
     QList<OnvifDevice*> m_deviceList;
+    QSet<OnvifDevice*> m_persistedDevices;
     QString m_recordingFolder;
     int m_recordingSegmentMinutes = 15;
     QTimer m_saveTimer;
