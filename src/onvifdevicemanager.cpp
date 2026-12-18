@@ -38,6 +38,15 @@ OnvifDeviceManager::OnvifDeviceManager(QObject* parent) :
     m_recordingFolder = settings.value("recording/folder",
         QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)).toString();
     m_recordingSegmentMinutes = settings.value("recording/segmentMinutes", 15).toInt();
+
+    m_saveTimer.setSingleShot(true);
+    m_saveTimer.setInterval(500);
+    connect(&m_saveTimer, &QTimer::timeout, this, &OnvifDeviceManager::savePersistedDevices);
+}
+
+void OnvifDeviceManager::scheduleSaveDevices()
+{
+    m_saveTimer.start();
 }
 
 QString OnvifDeviceManager::recordingFolder() const
@@ -98,8 +107,16 @@ void OnvifDeviceManager::loadDevices()
         device->setPreferredVideoStreamProtocol(settings.value("preferredVideoStreamProtocol").toString());
         device->setManualStreamUri(settings.value("manualStreamUri").toString());
         device->setShowInMosaic(settings.value("showInMosaic").toBool());
+        device->setDisplayRotation(settings.value("displayRotation", 0).toInt());
+        device->setFlipHorizontal(settings.value("flipHorizontal", false).toBool());
+        device->setFlipVertical(settings.value("flipVertical", false).toBool());
+        device->setZoomFactor(settings.value("zoomFactor", 1.0).toDouble());
+        device->setPanX(settings.value("panX", 0.0).toDouble());
+        device->setPanY(settings.value("panY", 0.0).toDouble());
         device->setSelectedProfileToken(settings.value("profileToken").toString());
-
+        // Loaded devices are already persisted, so interactive changes to
+        // their zoom/pan may be auto-saved.
+        m_persistedDevices.insert(device);
         device->connectToDevice();
     }
     settings.endArray();
@@ -107,11 +124,31 @@ void OnvifDeviceManager::loadDevices()
 
 void OnvifDeviceManager::saveDevices()
 {
+    // An explicit save persists every device in the list, including a preview
+    // camera the user chose to keep.
+    for (OnvifDevice* device : m_deviceList) {
+        m_persistedDevices.insert(device);
+    }
+    savePersistedDevices();
+}
+
+void OnvifDeviceManager::savePersistedDevices()
+{
+    int persistedCount = 0;
+    for (OnvifDevice* device : m_deviceList) {
+        if (m_persistedDevices.contains(device)) {
+            ++persistedCount;
+        }
+    }
+
     QSettings settings;
-    settings.beginWriteArray("devices");
-    for (int i = 0; i < m_deviceList.count(); i++) {
-        auto device = m_deviceList.at(i);
-        settings.setArrayIndex(i);
+    settings.beginWriteArray("devices", persistedCount);
+    int index = 0;
+    for (OnvifDevice* device : m_deviceList) {
+        if (!m_persistedDevices.contains(device)) {
+            continue;
+        }
+        settings.setArrayIndex(index++);
         settings.setValue("deviceType", device->deviceType());
         settings.setValue("deviceName", device->deviceName());
         settings.setValue("hostName", device->hostName());
@@ -121,6 +158,12 @@ void OnvifDeviceManager::saveDevices()
         settings.setValue("preferredVideoStreamProtocol", device->preferredVideoStreamProtocol());
         settings.setValue("manualStreamUri", device->manualStreamUri());
         settings.setValue("showInMosaic", device->showInMosaic());
+        settings.setValue("displayRotation", device->displayRotation());
+        settings.setValue("flipHorizontal", device->flipHorizontal());
+        settings.setValue("flipVertical", device->flipVertical());
+        settings.setValue("zoomFactor", device->zoomFactor());
+        settings.setValue("panX", device->panX());
+        settings.setValue("panY", device->panY());
         settings.setValue("profileToken", device->selectedProfileToken());
     }
     settings.endArray();
@@ -129,6 +172,18 @@ void OnvifDeviceManager::saveDevices()
 OnvifDevice* OnvifDeviceManager::createNewDevice()
 {
     auto* device = new OnvifDevice(this);
+    // Zoom/pan are adjusted interactively (outside the settings sheet), so
+    // persist them whenever they change, coalesced by m_saveTimer. A device
+    // that is not persisted yet (a preview opened from the command line or an
+    // unsaved new camera) must not trigger the auto-save.
+    auto autoSaveIfPersisted = [this, device]() {
+        if (m_persistedDevices.contains(device)) {
+            scheduleSaveDevices();
+        }
+    };
+    connect(device, &OnvifDevice::zoomFactorChanged, this, autoSaveIfPersisted);
+    connect(device, &OnvifDevice::panXChanged, this, autoSaveIfPersisted);
+    connect(device, &OnvifDevice::panYChanged, this, autoSaveIfPersisted);
 
     m_deviceList.append(device);
     emit deviceListChanged(m_deviceList);
@@ -158,6 +213,7 @@ int OnvifDeviceManager::appendDevice()
 void OnvifDeviceManager::removeDevice(int i)
 {
     OnvifDevice* device = m_deviceList.takeAt(i);
+    m_persistedDevices.remove(device);
     emit deviceListChanged(m_deviceList);
     device->deleteLater();
 }

@@ -44,6 +44,18 @@ class OnvifDevice : public QObject
     Q_PROPERTY(QString preferredVideoStreamProtocol READ preferredVideoStreamProtocol WRITE setPreferredVideoStreamProtocol NOTIFY preferredVideoStreamProtocolChanged)
     Q_PROPERTY(QString manualStreamUri READ manualStreamUri WRITE setManualStreamUri NOTIFY manualStreamUriChanged)
     Q_PROPERTY(bool showInMosaic READ showInMosaic WRITE setShowInMosaic NOTIFY showInMosaicChanged)
+    // Display correction for cameras mounted sideways or upside down. The
+    // rotation is clockwise in 90 degree steps; the flips are applied after
+    // the rotation, in screen coordinates.
+    Q_PROPERTY(int displayRotation READ displayRotation WRITE setDisplayRotation NOTIFY displayRotationChanged)
+    Q_PROPERTY(bool flipHorizontal READ flipHorizontal WRITE setFlipHorizontal NOTIFY flipHorizontalChanged)
+    Q_PROPERTY(bool flipVertical READ flipVertical WRITE setFlipVertical NOTIFY flipVerticalChanged)
+    // Digital zoom and pan of the displayed feed, per camera. zoomFactor is
+    // 1.0 (whole frame) to 8.0; panX/panY are normalised offsets in the range
+    // -1..1, where +/-1 reaches the edge of the zoomed frame.
+    Q_PROPERTY(qreal zoomFactor READ zoomFactor WRITE setZoomFactor NOTIFY zoomFactorChanged)
+    Q_PROPERTY(qreal panX READ panX WRITE setPanX NOTIFY panXChanged)
+    Q_PROPERTY(qreal panY READ panY WRITE setPanY NOTIFY panYChanged)
     Q_PROPERTY(QString errorString READ errorString NOTIFY errorStringChanged)
     Q_PROPERTY(OnvifDeviceInformation* deviceInformation READ deviceInformation NOTIFY deviceInformationChanged)
     Q_PROPERTY(bool supportsSnapshotUri READ supportsSnapshotUri NOTIFY supportsSnapshotUriChanged)
@@ -105,6 +117,27 @@ public:
     bool showInMosaic() const;
     void setShowInMosaic(bool showInMosaic);
 
+    int displayRotation() const;
+    void setDisplayRotation(int displayRotation);
+
+    bool flipHorizontal() const;
+    void setFlipHorizontal(bool flipHorizontal);
+
+    bool flipVertical() const;
+    void setFlipVertical(bool flipVertical);
+
+    qreal zoomFactor() const;
+    void setZoomFactor(qreal zoomFactor);
+
+    qreal panX() const;
+    void setPanX(qreal panX);
+
+    qreal panY() const;
+    void setPanY(qreal panY);
+
+    // Return to the unzoomed, centred view.
+    Q_INVOKABLE void resetView();
+
     QVariantList profiles() const;
     QString selectedProfileToken() const;
     void setSelectedProfileToken(const QString& token);
@@ -132,6 +165,12 @@ signals:
     void preferredVideoStreamProtocolChanged(const QString& preferredVideoStreamProtocol);
     void manualStreamUriChanged(const QString& manualStreamUri);
     void showInMosaicChanged(bool showInMosaic);
+    void displayRotationChanged(int displayRotation);
+    void flipHorizontalChanged(bool flipHorizontal);
+    void flipVerticalChanged(bool flipVertical);
+    void zoomFactorChanged(qreal zoomFactor);
+    void panXChanged(qreal panX);
+    void panYChanged(qreal panY);
     void errorStringChanged(const QString& errorString);
     void deviceInformationChanged(OnvifDeviceInformation* deviceInformation);
     void supportsSnapshotUriChanged(bool supportsSnapshotUri);
@@ -185,6 +224,12 @@ private:
     QString m_preferredVideoStreamProtocol;
     QString m_manualStreamUri;
     bool m_showInMosaic = false;
+    int m_displayRotation = 0;
+    bool m_flipHorizontal = false;
+    bool m_flipVertical = false;
+    qreal m_zoomFactor = 1.0;
+    qreal m_panX = 0.0;
+    qreal m_panY = 0.0;
     QList<OnvifMediaProfile> m_profileList;
     QString m_preferredProfileToken;
     OnvifMediaProfile m_selectedMediaProfile;

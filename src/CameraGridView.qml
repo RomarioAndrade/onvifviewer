@@ -53,7 +53,10 @@ Item {
                 OnvifCameraViewer {
                     anchors.fill: parent
                     camera: model.device
-                    loadStream: true
+                    // Only the visible grid runs its players; otherwise the
+                    // hidden grid keeps streaming every camera alongside the
+                    // single view and overloads the decoders.
+                    loadStream: gridView.visible
                     visible: !model.errorString
                 }
 
