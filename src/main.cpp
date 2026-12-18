@@ -21,19 +21,30 @@
 #include <QDebug>
 #include <QApplication>
 #include <QIcon>
+#include <QLoggingCategory>
 #include <QStringList>
 #include <QTimer>
 #include <QQmlApplicationEngine>
 #include <QQmlFileSelector>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QQuickWindow>
+#include <clocale>
 #include "onvifdevicediscover.h"
 #include "onvifdevicemanager.h"
 #include "onvifdevicemanagermodel.h"
 #include "onvifdevice.h"
 #include "onvifdeviceinformation.h"
+#include "onvifprobe.h"
 #include "onvifsnapshotdownloader.h"
 #include "onvifsnapshotviewer.h"
+#include "recordingsmodel.h"
+#include "sdcarddownloader.h"
+#include "sdcardplayback.h"
+#include "sdcardrecordingsmodel.h"
+#ifdef WITH_MPV
+#include "mpvvideoitem.h"
+#endif
 #include "version.h"
 
 Q_DECL_EXPORT int main(int argc, char* argv[])
@@ -46,7 +57,24 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
         qputenv("QT_FFMPEG_DECODING_HW_DEVICE_TYPES", QByteArray());
     }
 
+    // Many cameras (XMEye/Xiongmai in particular) pad their JPEG snapshots
+    // with a few bytes before the end marker. The image decodes perfectly, but
+    // Qt logs "Corrupt JPEG data: N extraneous bytes before marker 0xd9" for
+    // every snapshot, i.e. up to several lines per second per camera. Only
+    // those decoder warnings are hidden; QT_LOGGING_RULES can bring them back.
+    QLoggingCategory::setFilterRules(QStringLiteral("qt.gui.imageio.jpeg.warning=false"));
+
     QApplication app(argc, argv);
+
+#ifdef WITH_MPV
+    // libmpv requires a locale-independent decimal separator. QApplication
+    // has already initialized the process locale at this point, so override
+    // only numeric parsing. QLocale remains available to the UI.
+    std::setlocale(LC_NUMERIC, "C");
+
+    // QQuickFramebufferObject and libmpv's render API share an OpenGL context.
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+#endif
 
     // Use the KDE desktop style for QtQuick Controls, which Kirigami expects.
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {
@@ -60,21 +88,33 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
     QCoreApplication::setOrganizationDomain("meijn.net");
     QCoreApplication::setApplicationName("ONVIFViewer");
     QCoreApplication::setApplicationVersion(onvifviewer_VERSION_STRING);
-    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("net.meijn.onvifviewer")));
+    // Prefer the installed icon (it may be themed), but fall back to the copy
+    // built into the binary: without it the window has no icon when the app
+    // runs from the build directory or on Windows, where no theme has it.
+    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("net.meijn.onvifviewer"),
+                                       QIcon(QStringLiteral(":/icons/net.meijn.onvifviewer.svg"))));
 
     KAboutData about("onvifviewer", i18n("ONVIFViewer"), onvifviewer_VERSION_STRING,
                      i18n("View and control network cameras using the ONVIF protocol"),
                      KAboutLicense::GPL_V3,
-                     "Copyright (C) 2018-2019 Casper Meijn <casper@meijn.net>", "",
-                     "https://gitlab.com/caspermeijn/onvifviewer",
-                     "https://gitlab.com/caspermeijn/onvifviewer/issues");
+                     QStringLiteral("Copyright (C) 2018-2019 Casper Meijn\nCopyright (C) 2026 Romário Andrade"),
+                     i18n("This is a fork of ONVIFViewer, ported to Qt 6 / KDE Frameworks 6 "
+                          "and extended with camera discovery, PTZ control, recording and "
+                          "support for cameras that don't fully comply with the ONVIF "
+                          "specification. All credit for the original application goes to "
+                          "Casper Meijn (https://gitlab.com/caspermeijn/onvifviewer)."),
+                     "https://github.com/RomarioAndrade/onvifviewer",
+                     "https://github.com/RomarioAndrade/onvifviewer/issues");
     about.setTranslator(i18nc("NAME OF TRANSLATORS", "Your names"),
                         i18nc("EMAIL OF TRANSLATORS", "Your emails"));
     about.setOrganizationDomain("meijn.net");
     about.setDesktopFileName("net.meijn.onvifviewer");
     //TODO: setProgramLogo is needed, because Kirigami doesn't show the QApplication::windowIcon
     about.setProgramLogo(app.windowIcon());  
-    about.addAuthor("Casper Meijn", i18n("Main developer"), QStringLiteral("casper@meijn.net"));
+    about.addAuthor(QStringLiteral("Romário Andrade"), i18n("Maintainer (Qt 6 / KF6 port)"),
+                    QString(), QStringLiteral("https://github.com/RomarioAndrade"));
+    about.addAuthor(QStringLiteral("Casper Meijn"), i18n("Original author"),
+                    QStringLiteral("casper@meijn.net"));
     KAboutData::setApplicationData(about);
 
     QCommandLineParser commandLineParser;
@@ -93,6 +133,15 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
     qmlRegisterType<OnvifDeviceInformation> ("net.meijn.onvifviewer", 1, 0, "OnvifDeviceInformation");
     qmlRegisterType<OnvifSnapshotDownloader> ("net.meijn.onvifviewer", 1, 0, "OnvifSnapshotDownloader");
     qmlRegisterType<OnvifSnapshotViewer> ("net.meijn.onvifviewer", 1, 0, "OnvifSnapshotViewer");
+    qmlRegisterType<OnvifProbe> ("net.meijn.onvifviewer", 1, 0, "OnvifProbe");
+    qmlRegisterType<RecordingsModel> ("net.meijn.onvifviewer", 1, 0, "RecordingsModel");
+    qmlRegisterType<SdCardRecordingsModel> ("net.meijn.onvifviewer", 1, 0, "SdCardRecordingsModel");
+    qmlRegisterType<SdCardPlayback> ("net.meijn.onvifviewer", 1, 0, "SdCardPlayback");
+    // One queue for the whole app, so downloads go on while browsing elsewhere.
+    SdCardDownloader sdCardDownloader;
+#ifdef WITH_MPV
+    qmlRegisterType<MpvVideoItem> ("net.meijn.onvifviewer", 1, 0, "MpvVideo");
+#endif
 
     OnvifDeviceDiscover deviceDiscover;
     deviceDiscover.start();
@@ -110,6 +159,14 @@ Q_DECL_EXPORT int main(int argc, char* argv[])
     engine.rootContext()->setContextProperty("deviceManagerModel", &deviceManagerModel);
     engine.rootContext()->setContextProperty("deviceManager", &deviceManager);
     engine.rootContext()->setContextProperty("deviceDiscover", &deviceDiscover);
+    engine.rootContext()->setContextProperty("sdCardDownloader", &sdCardDownloader);
+    engine.rootContext()->setContextProperty("mpvAvailable",
+#ifdef WITH_MPV
+                                             true
+#else
+                                             false
+#endif
+    );
     engine.rootContext()->setContextProperty(QStringLiteral("onvifviewerAboutData"), QVariant::fromValue(KAboutData::applicationData()));
 
     engine.load(QUrl(QStringLiteral("qrc:/main.qml")));

@@ -38,6 +38,7 @@ OnvifDeviceManager::OnvifDeviceManager(QObject* parent) :
     m_recordingFolder = settings.value("recording/folder",
         QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)).toString();
     m_recordingSegmentMinutes = settings.value("recording/segmentMinutes", 15).toInt();
+    m_recordSubstream = settings.value("recording/substream", false).toBool();
 
     m_saveTimer.setSingleShot(true);
     m_saveTimer.setInterval(500);
@@ -54,12 +55,19 @@ QString OnvifDeviceManager::recordingFolder() const
     return m_recordingFolder;
 }
 
+QUrl OnvifDeviceManager::recordingFolderUrl() const
+{
+    return QUrl::fromLocalFile(m_recordingFolder);
+}
+
 void OnvifDeviceManager::setRecordingFolder(const QString& folder)
 {
     QString path = folder;
-    // The QML FolderDialog hands back a file:// URL; store a plain local path.
-    if (path.startsWith(QLatin1String("file://"))) {
-        path = QUrl(path).toLocalFile();
+    // FolderDialog returns a URL. QUrl handles Windows drive letters and UNC
+    // paths correctly, unlike manually removing a "file://" prefix.
+    const QUrl folderUrl(folder);
+    if (folderUrl.isLocalFile()) {
+        path = folderUrl.toLocalFile();
     }
     if (m_recordingFolder == path) {
         return;
@@ -87,6 +95,22 @@ void OnvifDeviceManager::setRecordingSegmentMinutes(int minutes)
     QSettings settings;
     settings.setValue("recording/segmentMinutes", minutes);
     emit recordingSegmentMinutesChanged(m_recordingSegmentMinutes);
+}
+
+bool OnvifDeviceManager::recordSubstream() const
+{
+    return m_recordSubstream;
+}
+
+void OnvifDeviceManager::setRecordSubstream(bool enabled)
+{
+    if (m_recordSubstream == enabled) {
+        return;
+    }
+    m_recordSubstream = enabled;
+    QSettings settings;
+    settings.setValue("recording/substream", enabled);
+    emit recordSubstreamChanged(m_recordSubstream);
 }
 
 void OnvifDeviceManager::loadDevices()

@@ -27,9 +27,15 @@ Item {
     id: singleView
 
     readonly property bool isFullScreen: applicationWindow().visibility === Window.FullScreen
-    // Preview audio starts muted; the speaker button toggles it. Applies to the
-    // ONVIF stream (Sofia's local bridge is video-only).
+    // Preview audio: a Sofia camera plays its audio as soon as it is
+    // selected, other cameras start muted; the speaker button toggles it.
     property bool audioMuted: true
+    function resetAudioForSelection() {
+        audioMuted = !(selectedDevice && selectedDevice.deviceType === "sofia")
+    }
+    readonly property var audioSelection: selectedDevice
+    onAudioSelectionChanged: resetAudioForSelection()
+    Component.onCompleted: resetAudioForSelection()
 
     // Press-and-hold movement: start on press, stop on release.
     component PtzButton: QQC2.ToolButton {
@@ -40,6 +46,10 @@ Item {
         onPressed: selectedDevice.ptzStartMove(dx, dy)
         onReleased: selectedDevice.ptzStop()
         onCanceled: selectedDevice.ptzStop()
+    }
+
+    CameraInfoDialog {
+        id: cameraInfoDialog
     }
 
     // Leave fullscreen with Escape.
@@ -83,16 +93,65 @@ Item {
             }
             CameraStatusBadge {
                 errorString: selectedDevice ? selectedDevice.errorString : ""
-                isLive: selectedDevice && !selectedDevice.errorString && String(selectedDevice.streamUri).length > 0
+                isLive: !!selectedDevice && !selectedDevice.errorString && viewerItem.isLive
+                reconnecting: !!selectedDevice && (selectedDevice.reconnecting
+                              || (!selectedDevice.errorString && viewerItem.reconnecting))
             }
-            QQC2.Label {
-                visible: selectedDevice && selectedDevice.isRecording
-                text: i18nc("recording indicator", "● REC")
-                color: Kirigami.Theme.negativeTextColor
-                font.bold: true
+            // "● REC 01:23" while recording: a blinking dot and the elapsed time,
+            // so it is obvious at a glance that (and for how long) it records.
+            RowLayout {
+                id: recordingIndicator
+                visible: !!selectedDevice && selectedDevice.isRecording
+                spacing: Kirigami.Units.smallSpacing
+
+                property double startedAt: 0
+                property int elapsedSeconds: 0
+
+                function formatElapsed(seconds) {
+                    const h = Math.floor(seconds / 3600)
+                    const m = Math.floor(seconds / 60) % 60
+                    const s = seconds % 60
+                    const pad = n => (n < 10 ? "0" : "") + n
+                    return (h > 0 ? h + ":" + pad(m) : pad(m)) + ":" + pad(s)
+                }
+                function restart() {
+                    startedAt = Date.now()
+                    elapsedSeconds = 0
+                }
+                onVisibleChanged: if (visible) restart()
+
+                Timer {
+                    running: recordingIndicator.visible
+                    interval: 1000
+                    repeat: true
+                    onTriggered: recordingIndicator.elapsedSeconds =
+                                 Math.floor((Date.now() - recordingIndicator.startedAt) / 1000)
+                }
+
+                Rectangle {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: Math.round(Kirigami.Units.gridUnit * 0.6)
+                    implicitHeight: implicitWidth
+                    radius: width / 2
+                    color: Kirigami.Theme.negativeTextColor
+                    SequentialAnimation on opacity {
+                        running: recordingIndicator.visible
+                        loops: Animation.Infinite
+                        alwaysRunToEnd: true
+                        NumberAnimation { from: 1.0; to: 0.2; duration: 600 }
+                        NumberAnimation { from: 0.2; to: 1.0; duration: 600 }
+                    }
+                }
+                QQC2.Label {
+                    text: i18nc("recording indicator, %1 is the elapsed time (01:23)", "REC %1",
+                                recordingIndicator.formatElapsed(recordingIndicator.elapsedSeconds))
+                    color: Kirigami.Theme.negativeTextColor
+                    font.bold: true
+                    font.features: { "tnum": 1 }  // fixed-width digits: the label does not jitter
+                }
             }
             QQC2.ToolButton {
-                visible: selectedDevice && selectedDevice.deviceType !== "sofia"
+                visible: !!selectedDevice
                 icon.name: singleView.audioMuted ? "audio-volume-muted" : "audio-volume-high"
                 text: singleView.audioMuted ? i18nc("enable preview audio", "Unmute") : i18nc("disable preview audio", "Mute")
                 display: QQC2.AbstractButton.IconOnly
@@ -136,18 +195,48 @@ Item {
                 QQC2.ToolTip.text: text
                 QQC2.ToolTip.visible: hovered
             }
+            // Labelled (not just an icon) and red, the usual "record" look;
+            // icon-only on narrow windows, where the toolbar has no room.
             QQC2.ToolButton {
-                visible: selectedDevice && selectedDevice.canRecord
-                icon.name: selectedDevice && selectedDevice.isRecording ? "media-playback-stop" : "media-record"
-                text: selectedDevice && selectedDevice.isRecording ? i18n("Stop recording") : i18n("Record")
-                display: QQC2.AbstractButton.IconOnly
-                icon.color: selectedDevice && selectedDevice.isRecording ? Kirigami.Theme.negativeTextColor : undefined
+                id: recordButton
+                readonly property bool recording: !!selectedDevice && selectedDevice.isRecording
+                visible: !!selectedDevice && selectedDevice.canRecord
+                icon.name: recording ? "media-playback-stop" : "media-record"
+                icon.color: Kirigami.Theme.negativeTextColor
+                text: recording ? i18n("Stop recording") : i18n("Record")
+                display: applicationWindow().wideScreen ? QQC2.AbstractButton.TextBesideIcon
+                                                        : QQC2.AbstractButton.IconOnly
+                // Pressed-in look while recording, so the state is visible on
+                // the button itself too.
+                checkable: false
+                checked: recording
                 onClicked: {
                     if (selectedDevice.isRecording)
                         selectedDevice.stopRecording()
                     else
-                        selectedDevice.startRecording(deviceManager.recordingFolder, deviceManager.recordingSegmentMinutes * 60)
+                        selectedDevice.startRecording(deviceManager.recordingFolder, deviceManager.recordingSegmentMinutes * 60, deviceManager.recordSubstream)
                 }
+                QQC2.ToolTip.text: recording
+                    ? i18n("Stop recording and save the video file")
+                    : i18n("Record the video of this camera to a file in %1", deviceManager.recordingFolder)
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            }
+            QQC2.ToolButton {
+                icon.name: "folder-video"
+                text: i18n("Recordings of this camera")
+                display: QQC2.AbstractButton.IconOnly
+                visible: !singleView.isFullScreen
+                onClicked: applicationWindow().openRecordings(selectedDevice)
+                QQC2.ToolTip.text: text
+                QQC2.ToolTip.visible: hovered
+            }
+            QQC2.ToolButton {
+                icon.name: "documentinfo"
+                text: i18n("Camera information")
+                display: QQC2.AbstractButton.IconOnly
+                visible: !singleView.isFullScreen
+                onClicked: cameraInfoDialog.openFor(selectedDevice)
                 QQC2.ToolTip.text: text
                 QQC2.ToolTip.visible: hovered
             }
@@ -208,11 +297,26 @@ Item {
             Layout.alignment: Qt.AlignCenter
             icon.name: "network-disconnect"
             text: i18n("Cannot reach the camera")
-            explanation: selectedDevice && selectedDevice.errorString ? i18n("Technical details: %1", selectedDevice.errorString) : ""
+            explanation: !(selectedDevice && selectedDevice.errorString) ? ""
+                         : selectedDevice.reconnecting
+                           ? i18n("Trying again automatically. Technical details: %1", selectedDevice.errorString)
+                           : i18n("Technical details: %1", selectedDevice.errorString)
             helpfulAction: Kirigami.Action {
                 text: i18nc("retry connecting to the camera", "Reconnect")
                 icon.name: "view-refresh"
                 onTriggered: selectedDevice.reconnectToDevice()
+            }
+
+            // Cameras that fail here are often the ones that bend the ONVIF
+            // rules; offer the report that helps support them.
+            QQC2.Button {
+                Layout.alignment: Qt.AlignHCenter
+                visible: selectedDevice && selectedDevice.deviceType !== "sofia"
+                         && selectedDevice.hostName.length > 0
+                text: i18n("Create diagnostic report…")
+                icon.name: "tools-report-bug"
+                flat: true
+                onClicked: applicationWindow().openDiagnosticReport(selectedDevice)
             }
         }
 

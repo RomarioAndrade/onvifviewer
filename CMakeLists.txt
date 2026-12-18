@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-cmake_minimum_required(VERSION 3.7)
+cmake_minimum_required(VERSION 3.21)
 
 project(onvifviewer VERSION "0.13")
 
@@ -22,8 +22,7 @@ project(onvifviewer VERSION "0.13")
 find_package(Git)
 if(GIT_FOUND)
    execute_process(
-        COMMAND "${GIT_EXECUTABLE}" rev-list v${PROJECT_VERSION}...HEAD
-        COMMAND wc -l
+        COMMAND "${GIT_EXECUTABLE}" rev-list --count v${PROJECT_VERSION}...HEAD
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         RESULT_VARIABLE result OUTPUT_VARIABLE output 
         ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
@@ -88,14 +87,23 @@ remove_definitions(
 ##ecm_find_qmlmodule(QtQuick.Controls.Material 2.3 REQUIRED)
 #ecm_find_qmlmodule(QtQuick.Layouts 1.3 REQUIRED)
 
-# Enable extra warnings
-add_compile_options(-pedantic-errors -Wconversion -Wsign-conversion)
+# Enable extra warnings without passing GCC-only options to MSVC.
+if(MSVC)
+    add_compile_options(/permissive- /W4)
+else()
+    add_compile_options(-pedantic-errors -Wconversion -Wsign-conversion)
+endif()
 
-add_subdirectory(android)
+if(ANDROID)
+    add_subdirectory(android)
+endif()
 add_subdirectory(libOnvifConnect)
 add_subdirectory(src)
-add_subdirectory(desktop)
-add_subdirectory(fastlane)
+# Freedesktop and Android store metadata are not Windows build artifacts.
+if(UNIX AND NOT ANDROID)
+    add_subdirectory(desktop)
+    add_subdirectory(fastlane)
+endif()
 add_subdirectory(po)
 enable_testing()
 add_subdirectory(autotests)

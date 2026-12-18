@@ -25,6 +25,8 @@
 
 #include <QObject>
 #include <QAbstractSocket>
+#include <QElapsedTimer>
+#include <QJsonObject>
 
 class QTcpSocket;
 class QTimer;
@@ -45,6 +47,14 @@ public:
     bool isLoggedIn() const;
     int channelCount() const;
     QString errorString() const;
+    // Whether the current error is worth retrying on its own: true for network
+    // failures (unreachable, closed, no answer), false for a rejected login,
+    // where retrying would only risk locking the account.
+    bool isErrorRetryable() const;
+    // How often a keep-alive is sent once logged in (default 10 s). Three
+    // intervals and a half without any data from the camera count as a lost
+    // connection.
+    void setKeepAliveInterval(int msecs);
 
     // Native PTZ (OPPTZControl). command is e.g. "DirectionUp"/"DirectionDown"/
     // "DirectionLeft"/"DirectionRight"/"ZoomTile"/"ZoomWide". ptzStart begins a
@@ -55,6 +65,12 @@ public:
     // Request a still image (OPSNAP); the JPEG arrives via snapshotReady().
     void requestSnapshot(int channel = 0);
 
+    // Request the device's SystemInfo (firmware, build time, hardware, serial
+    // number, channel counts, ...). The reply arrives via systemInfoReady() or
+    // systemInfoFailed(). If the login is still in progress the request is
+    // sent once it completes.
+    void requestSystemInfo();
+
     // The Sofia password hash (MD5 folded into the XM 62-char alphabet).
     static QString sofiaHash(const QString& password);
 
@@ -62,6 +78,8 @@ signals:
     void loggedIn();
     void loginFailed(int ret);
     void snapshotReady(const QByteArray& jpeg);
+    void systemInfoReady(const QJsonObject& systemInfo);
+    void systemInfoFailed(const QString& reason);
     void disconnected();
     void errorStringChanged(const QString& errorString);
 
@@ -76,10 +94,21 @@ private:
     void sendPtz(const QString& command, int step, int preset, int channel);
     void handlePacket(quint16 msgId, quint32 session, const QByteArray& payload);
     QByteArray sessionHex() const;
-    void setErrorString(const QString& error);
+    void setErrorString(const QString& error, bool retryable = true);
+    void connectionLost(const QString& reason);
+    void sendSystemInfoRequest();
+    void failPendingSystemInfo(const QString& reason);
 
     QTcpSocket* m_socket = nullptr;
     QTimer* m_keepAliveTimer = nullptr;
+    // Gives up on a connection attempt that gets no answer at all (a camera
+    // that is off on a routed network would otherwise take ~2 minutes).
+    QTimer* m_connectTimer = nullptr;
+    // Time since the camera last sent anything. It answers every keep-alive,
+    // so a long silence means the link is gone even though TCP has not
+    // noticed yet (a pulled cable or a power cut sends no FIN).
+    QElapsedTimer m_lastReceived;
+    bool m_errorRetryable = true;
     QString m_hostname;
     quint16 m_port = 34567;
     QString m_username = QStringLiteral("admin");
@@ -88,6 +117,7 @@ private:
     quint32 m_sequence = 0;
     int m_channelCount = 1;
     bool m_loggedIn = false;
+    bool m_systemInfoPending = false;
     QByteArray m_readBuffer;
     QString m_errorString;
 };

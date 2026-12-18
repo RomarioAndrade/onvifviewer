@@ -6,7 +6,7 @@ set -eu
 
 BASEDIR="../src/"	# root of translatable sources
 PROJECT="onvifviewer"	# project name
-BUGADDR="https://gitlab.com/caspermeijn/onvifviewer/issues"	# MSGID-Bugs
+BUGADDR="https://github.com/RomarioAndrade/onvifviewer/issues"	# MSGID-Bugs
 WDIR=`pwd`		# working dir
 DESKTOP_FILE="../desktop/net.meijn.onvifviewer.desktop"
 APPDATA_FILE="../desktop/net.meijn.onvifviewer.appdata.xml"

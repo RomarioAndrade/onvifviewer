@@ -38,11 +38,32 @@ Kirigami.ApplicationWindow {
     }
 
     // The whole UI lives on a single page: camera list on the left, video on
-    // the right. Only the "About" page is ever stacked on top (as a layer).
+    // the right. Only the "About", diagnostic report and recordings pages are
+    // ever stacked on top (as layers).
     pageStack.initialPage: MainPage {}
 
     Component {
         id: aboutComponent
         AboutPage{}
+    }
+
+    Component {
+        id: diagnosticComponent
+        DiagnosticReportPage {}
+    }
+
+    function openDiagnosticReport(device) {
+        pageStack.layers.push(diagnosticComponent, { device: device })
+    }
+
+    Component {
+        id: recordingsComponent
+        RecordingsPage {}
+    }
+
+    // The recordings gallery; with a device, only that camera's recordings.
+    function openRecordings(device) {
+        pageStack.layers.push(recordingsComponent,
+                              { cameraFilter: device ? device.recordingBaseName() : "" })
     }
 }

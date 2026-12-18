@@ -18,7 +18,7 @@
 // Native XiongMai / "Sofia" (DVRIP) video stream over TCP 34567. Uses a
 // dedicated connection: logs in, issues OPMonitor (Claim/Start), and
 // reassembles the proprietary frame framing into a raw H.264/H.265 Annex-B
-// elementary stream. Protocol reference: OpenIPC/python-dvr.
+// elementary stream plus the G.711 audio frames. Protocol reference: OpenIPC/python-dvr.
 #ifndef SOFIAVIDEOSTREAM_H
 #define SOFIAVIDEOSTREAM_H
 
@@ -51,6 +51,9 @@ signals:
     // A complete coded video access unit (Annex-B NAL data). isKeyFrame marks
     // I-frames, so a consumer can start muxing at a clean point.
     void videoFrame(const QByteArray& nal, bool isKeyFrame);
+    // One complete audio frame as sent by the camera, normalized to G.711
+    // A-law at 8 kHz mono (μ-law is converted).
+    void audioFrame(const QByteArray& alawSamples);
     void codecChanged(const QString& codecName);
     void errorOccurred(const QString& error);
     void stopped();
@@ -81,6 +84,8 @@ private:
     // Frame-reassembly state machine.
     qint64 m_frameRemaining = 0; // bytes still expected for the current frame
     bool m_frameIsVideo = false;
+    bool m_frameIsAudio = false;
+    bool m_frameIsUlaw = false;
     bool m_frameIsKey = false;
     bool m_gotKeyFrame = false; // gate output until the first key frame
     QByteArray m_frameBuf;
@@ -89,6 +94,7 @@ private:
     int m_width = 0;
     int m_height = 0;
     int m_fps = 0;
+    bool m_reportedAudioFormat = false;
 };
 
 #endif // SOFIAVIDEOSTREAM_H

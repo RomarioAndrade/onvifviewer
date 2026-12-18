@@ -32,8 +32,10 @@ single-screen UI with a camera sidebar, per-camera stream transport and video
 profile selection, per-camera rotation and horizontal/vertical mirroring for
 sideways or upside-down cameras, remembered digital zoom and pan (wheel/drag or
 toolbar), press-and-hold PTZ control, snapshot download,
-an audio preview with a mute toggle, and recording ONVIF streams to disk
-(optionally split into time-based segments).
+an audio preview with a mute toggle, recording ONVIF streams to disk
+(optionally split into time-based segments), and browsing, playing back and
+downloading the recordings on a camera's SD card for cameras that support ONVIF
+Profile G.
 
 The original author, Casper Meijn, stopped development on the upstream project;
 this fork picks it back up. Contributions are welcome — feel free to open an
@@ -55,7 +57,7 @@ On Debian/Ubuntu based distributions you can install the build dependencies with
         build-essential cmake extra-cmake-modules gettext \
         qt6-base-dev qt6-declarative-dev qt6-svg-dev qt6-multimedia-dev \
         libkf6coreaddons-dev libkf6i18n-dev libkf6xmlgui-dev libkirigami-dev \
-        libkdsoap-dev libkdsoapwsdiscoveryclient-dev
+        libkdsoap-dev libkdsoapwsdiscoveryclient-dev libmpv-dev
 
 To run the application you also need these QML runtime modules and the icon theme:
 
@@ -68,7 +70,16 @@ To run the application you also need these QML runtime modules and the icon them
 
 On other distributions install the equivalent packages. The optional
 `KDSoapWSDiscoveryClient` library enables automatic discovery of cameras on the
-local network; if it is not available the rest of the application still builds.
+local network. The optional `libmpv` library enables the low-latency video
+renderer used for all cameras (it streams RTSP over TCP). If either optional
+library is unavailable, the rest of the application still builds; video falls
+back to Qt Multimedia when libmpv is absent.
+
+### Windows
+
+A native Windows build is supported with Qt 6 and KDE Frameworks 6. See
+[the Windows build guide](windows/README.md) for dependencies, PowerShell build
+and deployment instructions.
 
 ### Build
 
@@ -113,13 +124,16 @@ example `vaapi` or `vdpau`):
 ### Stuttering, or green/grey blocks in the video
 
 This is caused by packet loss on the RTSP stream, which corrupts the decoder's
-reference frames (you will see `RTP: missed N packets` in the terminal). It is
-most common with UDP transport. Open the camera's **Settings** and change
-**Stream transport** to **TCP (RTSP)**, which retransmits lost packets. If the
-camera does not honour that, try **RTSP over HTTP**.
+reference frames (you will see `RTP: missed N packets` in the terminal). It
+happens with UDP transport. When built with `libmpv`, ONVIFViewer plays every
+camera through mpv and fetches RTSP over TCP, which retransmits lost packets.
+The camera's **Stream transport** setting picks the transport (Automatic means
+TCP); if a camera does not accept TCP, try **RTSP over HTTP**.
+
+Without `libmpv` the Qt Multimedia fallback is used. Its FFmpeg backend always
+sets up RTSP over UDP, whatever **Stream transport** says, so install
+`libmpv-dev` and rebuild if you see this.
 
 ## Attribution 
 Google Play and the Google Play logo are trademarks of Google LLC.
-
-
 

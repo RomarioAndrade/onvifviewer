@@ -22,6 +22,8 @@
 #include "onvifdeviceinformation.h"
 #include "onvifsnapshotdownloader.h"
 #include "onvifrecorder.h"
+#include <QHash>
+#include <QElapsedTimer>
 #include <QTimer>
 #include <QObject>
 #include <QUrl>
@@ -57,6 +59,10 @@ class OnvifDevice : public QObject
     Q_PROPERTY(qreal panX READ panX WRITE setPanX NOTIFY panXChanged)
     Q_PROPERTY(qreal panY READ panY WRITE setPanY NOTIFY panYChanged)
     Q_PROPERTY(QString errorString READ errorString NOTIFY errorStringChanged)
+    // True while the connection is lost and the device retries on its own
+    // (network failures only; a rejected login is not retried). errorString
+    // keeps the last error until the camera is back.
+    Q_PROPERTY(bool reconnecting READ reconnecting NOTIFY reconnectingChanged)
     Q_PROPERTY(OnvifDeviceInformation* deviceInformation READ deviceInformation NOTIFY deviceInformationChanged)
     Q_PROPERTY(bool supportsSnapshotUri READ supportsSnapshotUri NOTIFY supportsSnapshotUriChanged)
     Q_PROPERTY(QUrl snapshotUri READ snapshotUri NOTIFY snapshotUriChanged)
@@ -73,6 +79,17 @@ class OnvifDevice : public QObject
     Q_PROPERTY(bool isRecording READ isRecording NOTIFY isRecordingChanged)
     Q_PROPERTY(QString recordingFile READ recordingFile NOTIFY recordingFileChanged)
     Q_PROPERTY(QString recordingError READ recordingError NOTIFY recordingErrorChanged)
+    // The camera offers the recordings on its own storage (SD card) through
+    // ONVIF Profile G (Search and Replay services). ONVIF cameras only.
+    Q_PROPERTY(bool supportsSdCard READ supportsSdCard NOTIFY supportsSdCardChanged)
+    // Camera system information for the "Camera information" dialog, filled
+    // by requestSystemInfo(). A list of {key, value} maps in display order;
+    // the UI translates known keys and shows unknown ones as they are. Sofia
+    // reports many more fields than ONVIF's GetDeviceInformation.
+    // systemInfoError is "not-connected", "timeout" or a technical message.
+    Q_PROPERTY(QVariantList systemInfo READ systemInfo NOTIFY systemInfoChanged)
+    Q_PROPERTY(bool systemInfoLoading READ systemInfoLoading NOTIFY systemInfoChanged)
+    Q_PROPERTY(QString systemInfoError READ systemInfoError NOTIFY systemInfoChanged)
 public:
     explicit OnvifDevice(QObject* parent = nullptr);
 
@@ -88,6 +105,7 @@ public:
     QUrl snapshotUri() const;
     QUrl streamUri() const;
     QString errorString() const;
+    bool reconnecting() const;
 
     QString deviceName() const;
     void setDeviceName(const QString& deviceName);
@@ -147,11 +165,29 @@ public:
     QString recordingFile() const;
     QString recordingError() const;
 
-    // Start recording the current stream into `folder` (empty = default Movies
-    // folder). `segmentSeconds` > 0 splits the capture into files of that length.
-    // No-op for Sofia devices. stopRecording finalizes the file.
-    Q_INVOKABLE void startRecording(const QString& folder = QString(), int segmentSeconds = 0);
+    bool supportsSdCard() const;
+    // The ONVIF connection, for the SD card classes. Not for QML.
+    OnvifDeviceConnection* connection() { return &m_connection; }
+
+    // Start recording into `folder` (empty = default Movies folder).
+    // `segmentSeconds` > 0 splits the capture into files of that length. When
+    // `preferSubstream` is set, the lowest-resolution profile is recorded (its
+    // stream URI is resolved on demand) so the file is smaller than the live
+    // preview; it falls back to the current stream if there is no distinct
+    // substream or its URI cannot be resolved. No-op for Sofia devices.
+    Q_INVOKABLE void startRecording(const QString& folder = QString(), int segmentSeconds = 0,
+                                    bool preferSubstream = false);
     Q_INVOKABLE void stopRecording();
+    // The camera part of this device's recording file names, for finding its
+    // recordings in the folder.
+    Q_INVOKABLE QString recordingBaseName() const;
+
+    QVariantList systemInfo() const;
+    bool systemInfoLoading() const;
+    QString systemInfoError() const;
+    // ONVIF: shows what GetDeviceInformation reported on connect. Sofia: asks
+    // the camera for its SystemInfo over the native protocol.
+    Q_INVOKABLE void requestSystemInfo();
 
     void initByUrl(const QUrl& url);
 
@@ -172,6 +208,7 @@ signals:
     void panXChanged(qreal panX);
     void panYChanged(qreal panY);
     void errorStringChanged(const QString& errorString);
+    void reconnectingChanged(bool reconnecting);
     void deviceInformationChanged(OnvifDeviceInformation* deviceInformation);
     void supportsSnapshotUriChanged(bool supportsSnapshotUri);
     void snapshotUriChanged(const QUrl& url);
@@ -184,6 +221,8 @@ signals:
     void isRecordingChanged(bool isRecording);
     void recordingFileChanged(const QString& recordingFile);
     void recordingErrorChanged(const QString& recordingError);
+    void supportsSdCardChanged();
+    void systemInfoChanged();
 
 public slots:
     void ptzUp();
@@ -203,12 +242,29 @@ private slots:
     void servicesAvailable();
     void deviceInformationAvailable(const OnvifDeviceInformation& deviceInformation);
     void profileListAvailable(const QList<OnvifMediaProfile>& profileList);
+    void onRecordStreamUriReady(const QUrl& streamUri);
+    void onRecordStreamUriFailed();
 
 private:
     bool isSofia() const { return m_deviceType == QLatin1String("sofia"); }
     QString sofiaStreamType() const;
     void ensureSofia();
     void sofiaPtz(const QString& command, bool hold = false);
+
+    // Automatic reconnection (see the reconnecting property).
+    QString currentConnectionError() const;
+    void onConnectionErrorChanged();
+    void connectionRestored();
+    void scheduleReconnect();
+    void stopAutoReconnect();
+    void attemptReconnect();
+    void setReconnecting(bool reconnecting);
+
+    // Pick the lowest-resolution profile (the substream); returns an empty
+    // profile when there is no distinct one to switch to.
+    OnvifMediaProfile substreamProfile() const;
+    // Hand `uri` to the recorder with the pending folder/segment settings.
+    void beginRecording(const QUrl& uri);
 
     OnvifDeviceConnection m_connection;
     QString m_deviceType = QStringLiteral("onvif");
@@ -233,6 +289,29 @@ private:
     QList<OnvifMediaProfile> m_profileList;
     QString m_preferredProfileToken;
     OnvifMediaProfile m_selectedMediaProfile;
+
+    // Substream recording: resolved stream URIs cached per profile token, plus
+    // the request/params in flight while an on-demand URI is being fetched.
+    QHash<QString, QUrl> m_recordUriCache;
+    QString m_pendingRecordFolder;
+    int m_pendingRecordSegmentSeconds = 0;
+    QString m_pendingRecordProfileToken;
+    bool m_recordRequestInFlight = false;
+
+    void setSystemInfo(const QVariantList& info, const QString& error);
+    void updateOnvifSystemInfo();
+    QVariantList m_systemInfo;
+    bool m_systemInfoLoading = false;
+    QString m_systemInfoError;
+    QTimer* m_systemInfoTimeout = nullptr;
+
+    QTimer* m_reconnectTimer = nullptr;
+    int m_reconnectAttempt = 0;
+    bool m_reconnecting = false;
+    QString m_lastConnectionError;
+    // Since when the camera has been answering; a connection that holds for a
+    // while resets the back-off, one that drops again at once does not.
+    QElapsedTimer m_connectedSince;
 
     void applyProfile(const OnvifMediaProfile& profile);
     OnvifDeviceInformation* m_cachedDeviceInformation;

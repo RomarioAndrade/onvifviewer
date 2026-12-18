@@ -111,6 +111,12 @@ Kirigami.Page {
 
                 QQC2.ItemDelegate {
                     Layout.fillWidth: true
+                    icon.name: "folder-video"
+                    text: i18n("Recordings")
+                    onClicked: applicationWindow().openRecordings(null)
+                }
+                QQC2.ItemDelegate {
+                    Layout.fillWidth: true
                     icon.name: "list-add"
                     text: i18n("Add camera")
                     onClicked: addSheet.open()

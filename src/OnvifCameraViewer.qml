@@ -20,7 +20,7 @@ import QtQuick.Controls as QQC2
 import net.meijn.onvifviewer 1.0
 
 Item {
-    id: cameraViewerRoot
+    id: viewer
 
     property OnvifDevice camera
     property int snapshotInterval: 1000
@@ -37,8 +37,31 @@ Item {
     // on so clicking a grid tile still selects the camera.
     property bool interactive: false
     // Preview audio, off by default (kept muted in the grid; the single view
-    // exposes a toggle). Only the ONVIF backend carries an audio track.
-    property alias muted: streamViewer.muted
+    // exposes a toggle). ONVIF RTSP and Sofia streams both carry audio.
+    property bool muted: true
+
+    // libmpv, when built in, plays every camera: it can fetch RTSP over TCP,
+    // which Qt Multimedia's FFmpeg backend cannot be told to do (it always
+    // uses UDP, whose packet loss smears the picture into grey blocks).
+    // Without libmpv, ONVIF streams fall back to Qt Multimedia.
+    readonly property bool useMpv: !!camera && mpvAvailable
+
+    // Map the camera's "Stream transport" setting onto mpv's rtsp-transport.
+    // "Automatic" means TCP, which every ONVIF camera must support.
+    readonly property string rtspTransport: {
+        if (!camera)
+            return "tcp"
+        switch (camera.preferredVideoStreamProtocol) {
+        case "RtspUnicast": return "udp"
+        case "RtspOverHttp": return "http"
+        default: return "tcp"
+        }
+    }
+    readonly property var activeStreamViewer: useMpv ? mpvStreamViewer : streamViewer
+    // Pixel translation at the edge of the zoomed frame, from whichever player
+    // shows the video (0 when it cannot tell).
+    readonly property real maxPanX: activeStreamViewer && activeStreamViewer.maxPanX ? activeStreamViewer.maxPanX : 0
+    readonly property real maxPanY: activeStreamViewer && activeStreamViewer.maxPanY ? activeStreamViewer.maxPanY : 0
 
     readonly property real minZoom: 1.0
     readonly property real maxZoom: 8.0
@@ -58,21 +81,26 @@ Item {
 
         var cX = anchorX - width / 2
         var cY = anchorY - height / 2
-        var t0x = camera.panX * streamViewer.maxPanX
-        var t0y = camera.panY * streamViewer.maxPanY
+        var t0x = camera.panX * viewer.maxPanX
+        var t0y = camera.panY * viewer.maxPanY
         var t1x = cX - z1 * (cX - t0x) / z0
         var t1y = cY - z1 * (cY - t0y) / z0
 
         camera.zoomFactor = z1
         // maxPan* depends on the new zoom, so read it after setting zoom.
-        camera.panX = streamViewer.maxPanX > 0 ? clamp(t1x / streamViewer.maxPanX, -1, 1) : 0
-        camera.panY = streamViewer.maxPanY > 0 ? clamp(t1y / streamViewer.maxPanY, -1, 1) : 0
+        camera.panX = viewer.maxPanX > 0 ? clamp(t1x / viewer.maxPanX, -1, 1) : 0
+        camera.panY = viewer.maxPanY > 0 ? clamp(t1y / viewer.maxPanY, -1, 1) : 0
     }
 
     function zoomBy(factor) {
         if (camera)
             zoomTo(camera.zoomFactor * factor, width / 2, height / 2)
     }
+
+    // Whether moving video is on screen right now (not merely configured).
+    readonly property bool isLive: !!activeStreamViewer && activeStreamViewer.isStreamAvailable()
+    // The video was lost and is being re-opened automatically (mpv only).
+    readonly property bool reconnecting: useMpv && !!mpvStreamViewer && mpvStreamViewer.reconnecting
 
     // The stream sits at the bottom of the stack and must stay "visible" (part
     // of the scene) even before the first frame arrives. Qt6 only runs the
@@ -82,23 +110,46 @@ Item {
     OnvifStreamViewer {
         id: streamViewer
         anchors.fill: parent
-        streamUri: (loadStream && camera) ? camera.streamUri : ""
+        streamUri: (!useMpv && loadStream && camera) ? camera.streamUri : ""
+        muted: viewer.muted
         displayRotation: camera ? camera.displayRotation : 0
         flipHorizontal: camera ? camera.flipHorizontal : false
         flipVertical: camera ? camera.flipVertical : false
         zoomFactor: camera ? camera.zoomFactor : 1.0
         panX: camera ? camera.panX : 0.0
         panY: camera ? camera.panY : 0.0
-        visible: loadStream && String(streamUri).length > 0
+        visible: !useMpv && loadStream && String(streamUri).length > 0
     }
+
+    Loader {
+        id: mpvLoader
+        anchors.fill: parent
+        active: useMpv
+        source: "MpvStreamViewer.qml"
+        onLoaded: {
+            item.streamUri = Qt.binding(function() {
+                return (viewer.loadStream && viewer.camera) ? viewer.camera.streamUri : ""
+            })
+            item.muted = Qt.binding(function() { return viewer.muted })
+            item.rtspTransport = Qt.binding(function() { return viewer.rtspTransport })
+            item.displayRotation = Qt.binding(function() { return viewer.camera ? viewer.camera.displayRotation : 0 })
+            item.flipHorizontal = Qt.binding(function() { return viewer.camera ? viewer.camera.flipHorizontal : false })
+            item.flipVertical = Qt.binding(function() { return viewer.camera ? viewer.camera.flipVertical : false })
+            item.zoomFactor = Qt.binding(function() { return viewer.camera ? viewer.camera.zoomFactor : 1.0 })
+            item.panX = Qt.binding(function() { return viewer.camera ? viewer.camera.panX : 0.0 })
+            item.panY = Qt.binding(function() { return viewer.camera ? viewer.camera.panY : 0.0 })
+        }
+    }
+
+    readonly property var mpvStreamViewer: mpvLoader.item
 
     OnvifSnapshotViewer {
         id: snapshotViewer
         anchors.fill: parent
         // Hidden viewers must not keep polling snapshots either.
         interval: !loadStream ? -1
-                : streamViewer.isStreamAvailable() ? -1
-                : streamViewer.hasError ? 0 : snapshotInterval
+                : activeStreamViewer && activeStreamViewer.isStreamAvailable() ? -1
+                : activeStreamViewer && activeStreamViewer.hasError ? 0 : snapshotInterval
         downloader: camera ? camera.snapshotDownloader : null
         displayRotation: camera ? camera.displayRotation : 0
         flipHorizontal: camera ? camera.flipHorizontal : false
@@ -106,14 +157,17 @@ Item {
         zoomFactor: camera ? camera.zoomFactor : 1.0
         panX: camera ? camera.panX : 0.0
         panY: camera ? camera.panY : 0.0
-        visible: snapshotViewer.isSnapShotAvailable && !streamViewer.isStreamAvailable()
+        visible: snapshotViewer.isSnapShotAvailable &&
+                 !(activeStreamViewer && activeStreamViewer.isStreamAvailable())
     }
 
     QQC2.Label {
         id: loadingLabel
         readonly property string snapshotError: (camera && camera.snapshotDownloader) ? camera.snapshotDownloader.error : ""
-        text: snapshotError ? i18n("Snapshot unavailable") : i18n("Loading…")
-        visible: !snapshotViewer.visible && !streamViewer.isStreamAvailable()
+        text: viewer.reconnecting ? i18n("Connection lost. Reconnecting…")
+              : snapshotError ? i18n("Snapshot unavailable") : i18n("Loading…")
+        visible: !snapshotViewer.visible &&
+                 !(activeStreamViewer && activeStreamViewer.isStreamAvailable())
         wrapMode: Text.Wrap
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
@@ -121,7 +175,7 @@ Item {
     }
 
     WheelHandler {
-        enabled: cameraViewerRoot.interactive && camera !== null
+        enabled: viewer.interactive && camera !== null
         onWheel: function(event) {
             // Prefer the wheel delta; fall back to pixel deltas from
             // touchpads, which report zero angle delta.
@@ -130,7 +184,7 @@ Item {
                 delta = event.pixelDelta.y
             if (delta === 0)
                 return
-            cameraViewerRoot.zoomTo(camera.zoomFactor * Math.pow(1.2, delta / 120),
+            viewer.zoomTo(camera.zoomFactor * Math.pow(1.2, delta / 120),
                                     event.x, event.y)
         }
     }
@@ -138,8 +192,8 @@ Item {
     DragHandler {
         id: panHandler
         target: null
-        enabled: cameraViewerRoot.interactive && camera !== null
-                 && camera.zoomFactor > cameraViewerRoot.minZoom + 0.0001
+        enabled: viewer.interactive && camera !== null
+                 && camera.zoomFactor > viewer.minZoom + 0.0001
         property real startPanX: 0
         property real startPanY: 0
         onActiveChanged: {
@@ -151,10 +205,29 @@ Item {
         onTranslationChanged: {
             if (!active || !camera)
                 return
-            if (streamViewer.maxPanX > 0)
-                camera.panX = cameraViewerRoot.clamp(startPanX + translation.x / streamViewer.maxPanX, -1, 1)
-            if (streamViewer.maxPanY > 0)
-                camera.panY = cameraViewerRoot.clamp(startPanY + translation.y / streamViewer.maxPanY, -1, 1)
+            if (viewer.maxPanX > 0)
+                camera.panX = viewer.clamp(startPanX + translation.x / viewer.maxPanX, -1, 1)
+            if (viewer.maxPanY > 0)
+                camera.panY = viewer.clamp(startPanY + translation.y / viewer.maxPanY, -1, 1)
+        }
+    }
+
+    // Over the last snapshot while the video is being re-opened, so a frozen
+    // picture is not mistaken for live video.
+    Rectangle {
+        visible: viewer.reconnecting && snapshotViewer.visible
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.topMargin: reconnectingLabel.font.pixelSize
+        radius: height / 2
+        color: Qt.rgba(0, 0, 0, 0.6)
+        width: reconnectingLabel.implicitWidth + reconnectingLabel.font.pixelSize * 2
+        height: reconnectingLabel.implicitHeight + reconnectingLabel.font.pixelSize
+        QQC2.Label {
+            id: reconnectingLabel
+            anchors.centerIn: parent
+            color: "white"
+            text: i18n("Connection lost. Reconnecting…")
         }
     }
 }

@@ -7,11 +7,21 @@
         <file>CameraStatusBadge.qml</file>
         <file>OnvifCameraViewer.qml</file>
         <file>OnvifStreamViewer.qml</file>
+        <file>MpvStreamViewer.qml</file>
         <file>MainPage.qml</file>
         <file>CameraGridView.qml</file>
         <file>CameraSingleView.qml</file>
         <file>DeviceSettingsSheet.qml</file>
         <file>AddCameraSheet.qml</file>
         <file>AboutPage.qml</file>
+        <file>DiagnosticReportPage.qml</file>
+        <file>CameraInfoDialog.qml</file>
+        <file>RecordingsPage.qml</file>
+        <file>RecordingPlayerPage.qml</file>
+        <file>SdCardPage.qml</file>
+        <file>SdCardPlayerPage.qml</file>
+        <file>SdCardMpvView.qml</file>
+        <file>SdCardQtView.qml</file>
+        <file alias="icons/net.meijn.onvifviewer.svg">../desktop/ApplicationIcon.svg</file>
     </qresource>
 </RCC>

@@ -17,7 +17,10 @@
 #include "sofiavideostream.h"
 #include "sofiaconnection.h"
 
+#include "matroskamuxer.h"
+
 #include <QCryptographicHash>
+#include <QDebug>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTcpSocket>
@@ -34,6 +37,11 @@ static constexpr quint32 FT_VIDEO_P = 0x000001FD;
 static constexpr quint32 FT_JPEG    = 0x000001FE;
 static constexpr quint32 FT_AUDIO   = 0x000001FA;
 static constexpr quint32 FT_INFO    = 0x000001F9;
+
+// Audio frame codec byte (offset 4 of an FT_AUDIO header). XM cameras send
+// G.711 A-law at 8 kHz almost universally; μ-law is converted to A-law.
+static constexpr quint8 AUDIO_G711A = 0x0E;
+static constexpr quint8 AUDIO_G711U = 0x0A;
 
 SofiaVideoStream::SofiaVideoStream(QObject* parent) :
     QObject(parent),
@@ -204,6 +212,7 @@ void SofiaVideoStream::feed(const QByteArray& pkt)
         qsizetype frameLen;
         qint64 length;
         m_frameIsVideo = false;
+        m_frameIsAudio = false;
         m_frameIsKey = false;
         if (dataType == FT_VIDEO_I || dataType == FT_JPEG) {
             if (pkt.size() < 16) return;
@@ -227,7 +236,20 @@ void SofiaVideoStream::feed(const QByteArray& pkt)
             frameLen = 8;
             length = qFromLittleEndian<quint32>(p + 4);
             m_frameIsVideo = true;
-        } else if (dataType == FT_AUDIO || dataType == FT_INFO) {
+        } else if (dataType == FT_AUDIO) {
+            frameLen = 8;
+            const quint8 media = p[4];
+            length = qFromLittleEndian<quint16>(p + 6);
+            m_frameIsAudio = true;
+            m_frameIsUlaw = (media == AUDIO_G711U);
+            if (media != AUDIO_G711A && media != AUDIO_G711U && !m_reportedAudioFormat) {
+                // Unknown codec byte: played as A-law, which is what these
+                // cameras send; logged so a misdetection can be reported.
+                m_reportedAudioFormat = true;
+                qWarning() << "Sofia audio: unknown codec byte" << media
+                           << "rate byte" << p[5] << "- assuming G.711 A-law 8 kHz";
+            }
+        } else if (dataType == FT_INFO) {
             frameLen = 8;
             length = qFromLittleEndian<quint16>(p + 6);
         } else {
@@ -235,13 +257,13 @@ void SofiaVideoStream::feed(const QByteArray& pkt)
             return;
         }
         const QByteArray body = pkt.mid(frameLen);
-        if (m_frameIsVideo) {
+        if (m_frameIsVideo || m_frameIsAudio) {
             m_frameBuf.append(body);
         }
         m_frameRemaining = length - body.size();
     } else {
         // Continuation packet of the current frame.
-        if (m_frameIsVideo) {
+        if (m_frameIsVideo || m_frameIsAudio) {
             m_frameBuf.append(pkt);
         }
         m_frameRemaining -= pkt.size();
@@ -257,10 +279,18 @@ void SofiaVideoStream::feed(const QByteArray& pkt)
             if (m_gotKeyFrame) {
                 emitFrame();
             }
+        } else if (m_frameIsAudio && !m_frameBuf.isEmpty()) {
+            // A frame whose header announced more than it carried (or a
+            // trailing extra packet) must not leak into the samples.
+            if (m_frameRemaining < 0) {
+                m_frameBuf.chop(qMin<qint64>(-m_frameRemaining, m_frameBuf.size()));
+            }
+            emit audioFrame(m_frameIsUlaw ? MatroskaMuxer::ulawToAlaw(m_frameBuf) : m_frameBuf);
         }
         m_frameBuf.clear();
         m_frameRemaining = 0;
         m_frameIsVideo = false;
+        m_frameIsAudio = false;
     }
 }
 

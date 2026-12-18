@@ -33,6 +33,12 @@ Kirigami.OverlaySheet {
 
     title: isNewDevice ? i18n("New camera") : i18n("Camera settings")
 
+    // Kirigami sizes the sheet to parent.height - y, so a tall form runs flush
+    // into the window's bottom edge and its last rows look cut off. Keep the
+    // same gap below as Kirigami keeps above; the form scrolls inside instead.
+    height: parent ? Math.min(implicitHeight, parent.height - y - Kirigami.Units.gridUnit * 3)
+                   : implicitHeight
+
     function openFor(newDevice) {
         isNewDevice = newDevice
         // A brand-new device has nothing filled in yet; connect on close even
@@ -57,7 +63,7 @@ Kirigami.OverlaySheet {
     FolderDialog {
         id: recordingFolderDialog
         title: i18n("Choose recording folder")
-        currentFolder: deviceManager.recordingFolder ? Qt.resolvedUrl("file://" + deviceManager.recordingFolder) : ""
+        currentFolder: deviceManager.recordingFolderUrl
         onAccepted: deviceManager.recordingFolder = selectedFolder
     }
 
@@ -338,6 +344,13 @@ Kirigami.OverlaySheet {
                     return value === 0 ? i18n("Don't split") : i18n("%1 min", value)
                 }
             }
+            Switch {
+                Kirigami.FormData.label: i18n("Record substream:")
+                visible: !sheet.isSofia
+                checked: deviceManager.recordSubstream
+                onToggled: deviceManager.recordSubstream = checked
+                text: i18n("Smaller files (lower resolution)")
+            }
             Kirigami.Separator {
                 Kirigami.FormData.isSection: true
                 Kirigami.FormData.label: i18n("Camera properties")
@@ -356,11 +369,29 @@ Kirigami.OverlaySheet {
             }
         }
         Button {
+            text: i18n("Create diagnostic report…")
+            icon.name: "tools-report-bug"
+            visible: !sheet.isNewDevice && !sheet.isSofia
+            enabled: selectedDevice && selectedDevice.hostName.length > 0
+            onClicked: {
+                var device = selectedDevice
+                sheet.close()
+                applicationWindow().openDiagnosticReport(device)
+            }
+            Layout.fillWidth: true
+        }
+        Button {
             text: i18n("Remove camera")
             icon.name: "edit-delete"
             visible: !sheet.isNewDevice
             onClicked: removeDialog.open()
             Layout.fillWidth: true
+        }
+        // OverlaySheet shifts its content down by largeSpacing but sizes the
+        // scroll area to the content's implicitHeight, so the last
+        // 2 * largeSpacing can never be scrolled into view. Reserve that here.
+        Item {
+            Layout.preferredHeight: Math.max(0, Kirigami.Units.largeSpacing * 2 - parent.spacing)
         }
     }
 }

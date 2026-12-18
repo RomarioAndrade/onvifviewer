@@ -15,24 +15,26 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-// Bridges a native Sofia video stream into the app's existing URL-based player:
-// pulls H.264/H.265 access units from SofiaVideoStream, muxes them to MPEG-TS,
-// and serves the result over a loopback HTTP endpoint. The Sofia device simply
-// points its stream URL at url(), reusing the normal media pipeline. The
-// upstream Sofia connection is opened on the first client and closed when the
-// last one leaves; late joiners are held until the next key frame.
+// Bridges a native Sofia stream into the app's existing URL-based player:
+// pulls H.264/H.265 access units and G.711 audio from SofiaVideoStream, muxes
+// them to a live Matroska stream, and serves it over a loopback HTTP
+// endpoint. The Sofia device simply points its stream URL at url(), reusing
+// the normal media pipeline. The upstream Sofia connection is opened on the
+// first client and closed when the last one leaves; late joiners are held
+// until the next key frame, which also supplies their stream header.
 #ifndef SOFIAMEDIASERVER_H
 #define SOFIAMEDIASERVER_H
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QObject>
 #include <QSet>
 
 class QTcpServer;
 class QTcpSocket;
+class QTimer;
 class SofiaVideoStream;
 class SofiaConnection;
-class MpegTsMuxer;
 
 class SofiaMediaServer : public QObject
 {
@@ -51,7 +53,7 @@ public:
     // an empty string if it could not bind.
     QString start();
     void stop();
-    QString url() const;          // http://127.0.0.1:PORT/  (MPEG-TS video)
+    QString url() const;          // http://127.0.0.1:PORT/  (Matroska video + audio)
     QString snapshotUrl() const;  // http://127.0.0.1:PORT/snapshot.jpg
 
 private slots:
@@ -59,23 +61,44 @@ private slots:
     void onClientReadyRead();
     void onClientDisconnected();
     void onVideoFrame(const QByteArray& nal, bool keyFrame);
+    void onAudioFrame(const QByteArray& alawSamples);
+    void fillSilence();
     void onCodecChanged(const QString& codec);
+    void onStreamError(const QString& error);
     void onSnapshotReady(const QByteArray& jpeg);
 
 private:
+    struct Client {
+        bool ready = false;          // has received the header and a key frame
+        bool lengthPrefixed = false; // video NAL framing announced in its header
+        QString codec;               // video codec announced in its header
+    };
+
     void startUpstreamIfNeeded();
+    void stopUpstream();
+    bool hasReadyClient() const;
+    qint64 nowMs();
+    void writeAudio(const QByteArray& alawSamples);
 
     QTcpServer* m_server = nullptr;
     SofiaVideoStream* m_stream = nullptr;
-    MpegTsMuxer* m_muxer = nullptr;
     SofiaConnection* m_control = nullptr; // not owned; for OPSNAP snapshots
-    QSet<QTcpSocket*> m_clients;   // all connected players
-    QSet<QTcpSocket*> m_ready;     // players that have received a key frame
-    QSet<QTcpSocket*> m_snapshotClients; // pending /snapshot.jpg requests
-    // PTS comes from the arrival clock, not the camera's advertised fps: VBR
-    // cameras lie about the rate, and a wrong PTS pace makes the player drift
-    // (growing delay or constant rebuffering).
+    QHash<QTcpSocket*, Client> m_clients; // connected players
+    QSet<QTcpSocket*> m_snapshotClients;  // pending /snapshot.jpg requests
+    QString m_codec = QStringLiteral("h264");
+    // Timestamps come from the arrival clock, not the camera's advertised
+    // fps: VBR cameras lie about the rate, and a wrong pace makes the player
+    // drift (growing delay or constant rebuffering). The clock keeps running
+    // across upstream restarts so the timeline stays monotonic.
     QElapsedTimer m_clock;
+    qint64 m_lastVideoMs = -1;
+    // Audio runs on a sample clock (8 kHz) anchored to the arrival clock, so
+    // the blocks are gapless. When the camera sends no audio (no microphone,
+    // audio disabled) the track is filled with silence: a player that has
+    // the audio track selected would otherwise wait for it.
+    QTimer* m_silenceTimer = nullptr;
+    qint64 m_audioPos = -1;        // next audio sample position, -1 = unset
+    qint64 m_lastRealAudioMs = -1; // arrival of the last camera audio
     bool m_upstreamRunning = false;
 };
 
