@@ -61,6 +61,7 @@ OnvifDeviceService::OnvifDeviceService(const QString& soapEndpoint, OnvifDeviceC
 {
     Q_D(OnvifDeviceService);
     d->soapService.setEndPoint(soapEndpoint);
+    d->device->d_ptr->applyRequestTimeout(d->soapService.clientInterface());
 
     connect(&d->soapService, &DeviceBindingService::getDeviceInformationDone,
     [d](const OnvifSoapDevicemgmt::TDS__GetDeviceInformationResponse & parameters) {

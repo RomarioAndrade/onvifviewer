@@ -21,6 +21,8 @@
 #include "onvifmediaservice.h"
 #include "onvifmedia2service.h"
 #include "onvifptzservice.h"
+#include "onvifreplayservice.h"
+#include "onvifsearchservice.h"
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDebug>
@@ -77,6 +79,7 @@ void OnvifDeviceConnection::setHostname(const QString& hostname)
     Q_D(OnvifDeviceConnection);
     d->hostname = hostname;
     d->soapService.setEndPoint(OnvifDeviceConnectionPrivate::c_baseEndpointURI.arg(hostname));
+    d->applyRequestTimeout(d->soapService.clientInterface());
 }
 
 void OnvifDeviceConnection::setCredentials(const QString& username, const QString& password)
@@ -90,6 +93,19 @@ QString OnvifDeviceConnection::errorString() const
 {
     Q_D(const OnvifDeviceConnection);
     return d->errorString;
+}
+
+bool OnvifDeviceConnection::isErrorRetryable() const
+{
+    Q_D(const OnvifDeviceConnection);
+    return !d->errorString.isEmpty() && d->errorRetryable;
+}
+
+void OnvifDeviceConnection::setRequestTimeout(int msecs)
+{
+    Q_D(OnvifDeviceConnection);
+    d->requestTimeoutMs = msecs;
+    d->applyRequestTimeout(d->soapService.clientInterface());
 }
 
 void OnvifDeviceConnection::connectToDevice()
@@ -145,6 +161,16 @@ void OnvifDeviceConnection::disconnectFromDevice()
         d->ptzService->deleteLater();
     }
     d->ptzService = nullptr;
+
+    if (d->searchService) {
+        d->searchService->deleteLater();
+    }
+    d->searchService = nullptr;
+
+    if (d->replayService) {
+        d->replayService->deleteLater();
+    }
+    d->replayService = nullptr;
 }
 
 void OnvifDeviceConnectionPrivate::getServicesDone(const TDS__GetServicesResponse& parameters)
@@ -187,6 +213,14 @@ void OnvifDeviceConnectionPrivate::getServicesDone(const TDS__GetServicesRespons
             OnvifSoapPtz::TPTZ__Capabilities capabilities;
             capabilities.deserialize(service.capabilities().any());
             ptzService->setServiceCapabilities(capabilities);
+        } else if (service.namespace_() == "http://www.onvif.org/ver10/search/wsdl") {
+            if (!searchService) {
+                searchService = new OnvifSearchService(xAddrUrl.toString(), q);
+            }
+        } else if (service.namespace_() == "http://www.onvif.org/ver10/replay/wsdl") {
+            if (!replayService) {
+                replayService = new OnvifReplayService(xAddrUrl.toString(), q);
+            }
         }
     }
 
@@ -196,8 +230,39 @@ void OnvifDeviceConnectionPrivate::getServicesDone(const TDS__GetServicesRespons
     soapService.asyncGetCapabilities(TDS__GetCapabilities());
 }
 
+namespace {
+// KDSoap reports transport failures with the QNetworkReply error as the fault
+// code; a real SOAP fault has a textual code ("s:Sender"), which reads as 0.
+// SOAP 1.1 keeps the code in <faultcode>, SOAP 1.2 in <Code><Value>.
+int faultCodeOf(const KDSoapMessage& fault)
+{
+    const KDSoapValue soap11 = fault.childValues().child(QLatin1String("faultcode"));
+    if (!soap11.isNull()) {
+        return soap11.value().toInt();
+    }
+    return fault.childValues().child(QLatin1String("Code")).childValues()
+            .child(QLatin1String("Value")).value().toInt();
+}
+
+// No usable answer at all: unreachable, refused, dropped or timed out. Code 5
+// (operation canceled) is excluded because old KDSoap versions report a
+// refused login that way; KDSoap's own time-out is only recognisable by text.
+bool isTransportFailure(const KDSoapMessage& fault)
+{
+    const int code = faultCodeOf(fault);
+    return (code > 0 && code < 100 && code != QNetworkReply::OperationCanceledError)
+            || fault.faultAsString().contains(QLatin1String("timed out"), Qt::CaseInsensitive);
+}
+}
+
 void OnvifDeviceConnectionPrivate::getServicesError(const KDSoapMessage& fault)
 {
+    if (isTransportFailure(fault)) {
+        // The camera did not answer at all; GetCapabilities would only wait
+        // for the same time-out again.
+        handleSoapError(fault, Q_FUNC_INFO_AS_STRING);
+        return;
+    }
     // Some older devices don't support the GetServices call, only the GetCapabilities call
     // Therefore we mark the service finished and ignore any error
     isGetServicesFinished = true;
@@ -241,6 +306,18 @@ void OnvifDeviceConnectionPrivate::getCapabilitiesDone(const TDS__GetCapabilitie
             ptzService = new OnvifPtzService(xAddrUrl.toString(), q);
         }
         ptzService->setServiceCapabilities(parameters.capabilities().pTZ());
+    }
+    // Profile G services, for devices that only list them here.
+    const TT__CapabilitiesExtension extension = parameters.capabilities().extension();
+    if (!searchService && !extension.search().xAddr().isEmpty()) {
+        QUrl xAddrUrl(extension.search().xAddr());
+        updateUrlHost(&xAddrUrl);
+        searchService = new OnvifSearchService(xAddrUrl.toString(), q);
+    }
+    if (!replayService && !extension.replay().xAddr().isEmpty()) {
+        QUrl xAddrUrl(extension.replay().xAddr());
+        updateUrlHost(&xAddrUrl);
+        replayService = new OnvifReplayService(xAddrUrl.toString(), q);
     }
 
     isGetCapabilitiesFinished = true;
@@ -324,6 +401,18 @@ OnvifPtzService* OnvifDeviceConnection::getPtzService() const
     return d->ptzService;
 }
 
+OnvifSearchService* OnvifDeviceConnection::getSearchService() const
+{
+    Q_D(const OnvifDeviceConnection);
+    return d->searchService;
+}
+
+OnvifReplayService* OnvifDeviceConnection::getReplayService() const
+{
+    Q_D(const OnvifDeviceConnection);
+    return d->replayService;
+}
+
 void OnvifDeviceConnectionPrivate::updateUrlHost(QUrl* url)
 {
     if (url->scheme() == "http") {
@@ -340,8 +429,14 @@ void OnvifDeviceConnectionPrivate::updateUrlHost(QUrl* url)
     }
 }
 
+void OnvifDeviceConnectionPrivate::applyRequestTimeout(KDSoapClientInterface* clientInterface) const
+{
+    clientInterface->setTimeout(requestTimeoutMs);
+}
+
 void OnvifDeviceConnectionPrivate::updateSoapCredentials(KDSoapClientInterface* clientInterface)
 {
+    applyRequestTimeout(clientInterface);
     if (isHttpDigestSupported || isUsernameTokenSupported) {
         KDSoapAuthentication auth;
         auth.setUser(username);
@@ -444,8 +539,12 @@ void OnvifDeviceConnectionPrivate::handleSoapError(const KDSoapMessage& fault, c
 {
     Q_Q(OnvifDeviceConnection);
     errorString = "";
-    const int faultCode = fault.childValues().child(QLatin1String("faultcode")).value().toInt();
+    const int faultCode = faultCodeOf(fault);
     const QString faultString = fault.faultAsString();
+    // Network failures and HTTP server errors (e.g. a camera still booting)
+    // may go away by themselves; SOAP faults and rejected logins do not.
+    errorRetryable = isTransportFailure(fault)
+            || (faultCode >= QNetworkReply::InternalServerError && faultCode <= QNetworkReply::UnknownServerError);
     if (faultCode == QNetworkReply::OperationCanceledError) {
         errorString = "A possible authentication error. Please install a more recent version of KDSoap for more detailed error message.";
     } else if (faultCode == QNetworkReply::AuthenticationRequiredError

@@ -74,6 +74,7 @@ OnvifPtzService::OnvifPtzService(const QString& endpointAddress, OnvifDeviceConn
 {
     Q_D(OnvifPtzService);
     d->soapService.setEndPoint(endpointAddress);
+    d->device->d_ptr->applyRequestTimeout(d->soapService.clientInterface());
 
     connect(&d->soapService, &PTZBindingService::getServiceCapabilitiesDone,
     [d](const OnvifSoapPtz::TPTZ__GetServiceCapabilitiesResponse & parameters) {

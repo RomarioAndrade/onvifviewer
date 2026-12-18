@@ -39,12 +39,19 @@ private:
     OnvifMediaService* mediaService = nullptr;
     OnvifMedia2Service* media2Service = nullptr;
     OnvifPtzService* ptzService = nullptr;
+    OnvifSearchService* searchService = nullptr;
+    OnvifReplayService* replayService = nullptr;
 
     QString hostname;
     QString username;
     QString password;
 
     QString errorString;
+    // See OnvifDeviceConnection::isErrorRetryable().
+    bool errorRetryable = false;
+    // Applied to every SOAP request. KDSoap's own default is 30 minutes, so a
+    // camera that goes away mid-request would otherwise hang the connection.
+    int requestTimeoutMs = 15000;
 
     bool isUsernameTokenSupported = false;
     bool isHttpDigestSupported = false;
@@ -72,6 +79,7 @@ private:
     void startNextServiceConnect();
 
 public:
+    void applyRequestTimeout(KDSoapClientInterface* clientInterface) const;
     void updateUrlHost(QUrl* url);
     void updateSoapCredentials(KDSoapClientInterface* clientInterface);
     void updateUrlCredentials(QUrl* url);

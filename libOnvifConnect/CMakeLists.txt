@@ -41,6 +41,12 @@ set(KSWSDL2CPP_OPTION -namespace OnvifSoapMedia2 ${GLOBAL_KSWSDL2CPP_OPTION})
 KDSOAP_GENERATE_WSDL(libOnvifConnect_WSDL ../3rdparty/wsdl/www.onvif.org/ver20/media/wsdl/media2.wsdl)
 set(KSWSDL2CPP_OPTION -namespace OnvifSoapPtz ${GLOBAL_KSWSDL2CPP_OPTION})
 KDSOAP_GENERATE_WSDL(libOnvifConnect_WSDL ../3rdparty/wsdl/www.onvif.org/ver20/ptz/wsdl/ptz.wsdl)
+# Profile G: finding the recordings on the camera's own storage (SD card) and
+# getting an RTSP URI to play them back.
+set(KSWSDL2CPP_OPTION -namespace OnvifSoapSearch ${GLOBAL_KSWSDL2CPP_OPTION})
+KDSOAP_GENERATE_WSDL(libOnvifConnect_WSDL ../3rdparty/wsdl/www.onvif.org/ver10/search.wsdl)
+set(KSWSDL2CPP_OPTION -namespace OnvifSoapReplay ${GLOBAL_KSWSDL2CPP_OPTION})
+KDSOAP_GENERATE_WSDL(libOnvifConnect_WSDL ../3rdparty/wsdl/www.onvif.org/ver10/replay.wsdl)
 
 set(libOnvifConnect_SRCS
     onvifdeviceservice.cpp
@@ -48,13 +54,18 @@ set(libOnvifConnect_SRCS
     onvifdeviceconnection.cpp
     onvifmedia2service.cpp
     onvifptzservice.cpp
+    onvifsearchservice.cpp
+    onvifreplayservice.cpp
+    onvifreplayproxy.cpp
     onvifdeviceinformation.cpp
     onvifmediaprofile.cpp
     sofiaconnection.cpp
     sofiadiscovery.cpp
     sofiavideostream.cpp
-    mpegtsmuxer.cpp
+    matroskamuxer.cpp
     sofiamediaserver.cpp
+    onvifprobe.cpp
+    onvifreportsanitizer.cpp
 )
 
 add_library(libOnvifConnect STATIC ${libOnvifConnect_SRCS} ${libOnvifConnect_WSDL})

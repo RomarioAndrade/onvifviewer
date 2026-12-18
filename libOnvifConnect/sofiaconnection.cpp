@@ -27,16 +27,21 @@
 // DVRIP message ids used by the control plane.
 static constexpr quint16 MSG_LOGIN     = 1000;
 static constexpr quint16 MSG_KEEPALIVE = 1006;
+static constexpr quint16 MSG_SYSINFO   = 1020; // SystemInfo request (reply: 1021)
 static constexpr quint16 MSG_PTZ       = 1400;
 static constexpr quint16 MSG_SNAP      = 1560; // OPSNAP request
 static constexpr quint16 MSG_SNAP_DATA = 1561; // OPSNAP reply (raw JPEG)
+
+static constexpr int KEEPALIVE_INTERVAL_MS = 10000;
+static constexpr int CONNECT_TIMEOUT_MS = 10000;
 // Ret values that the firmware considers a success.
 static bool isOkCode(int ret) { return ret == 100 || ret == 515; }
 
 SofiaConnection::SofiaConnection(QObject* parent) :
     QObject(parent),
     m_socket(new QTcpSocket(this)),
-    m_keepAliveTimer(new QTimer(this))
+    m_keepAliveTimer(new QTimer(this)),
+    m_connectTimer(new QTimer(this))
 {
     connect(m_socket, &QTcpSocket::connected, this, &SofiaConnection::onConnected);
     connect(m_socket, &QTcpSocket::readyRead, this, &SofiaConnection::onReadyRead);
@@ -44,12 +49,21 @@ SofiaConnection::SofiaConnection(QObject* parent) :
     connect(m_socket, &QTcpSocket::disconnected, this, [this]() {
         m_loggedIn = false;
         m_keepAliveTimer->stop();
+        failPendingSystemInfo(QStringLiteral("Connection closed"));
         emit disconnected();
     });
 
     // XM devices report an AliveInterval (~20s); ping at half that to stay logged in.
-    m_keepAliveTimer->setInterval(10000);
+    m_keepAliveTimer->setInterval(KEEPALIVE_INTERVAL_MS);
     connect(m_keepAliveTimer, &QTimer::timeout, this, &SofiaConnection::sendKeepAlive);
+
+    m_connectTimer->setSingleShot(true);
+    m_connectTimer->setInterval(CONNECT_TIMEOUT_MS);
+    connect(m_connectTimer, &QTimer::timeout, this, [this]() {
+        if (m_socket->state() != QAbstractSocket::ConnectedState) {
+            connectionLost(QStringLiteral("The camera did not answer the connection attempt"));
+        }
+    });
 }
 
 SofiaConnection::~SofiaConnection() = default;
@@ -70,6 +84,12 @@ void SofiaConnection::setCredentials(const QString& username, const QString& pas
 bool SofiaConnection::isLoggedIn() const { return m_loggedIn; }
 int SofiaConnection::channelCount() const { return m_channelCount; }
 QString SofiaConnection::errorString() const { return m_errorString; }
+bool SofiaConnection::isErrorRetryable() const { return m_errorRetryable; }
+
+void SofiaConnection::setKeepAliveInterval(int msecs)
+{
+    m_keepAliveTimer->setInterval(msecs);
+}
 
 void SofiaConnection::connectToDevice()
 {
@@ -77,12 +97,14 @@ void SofiaConnection::connectToDevice()
     m_readBuffer.clear();
     m_sequence = 0;
     m_session = 0;
+    m_connectTimer->start();
     m_socket->connectToHost(m_hostname, m_port);
 }
 
 void SofiaConnection::disconnectFromDevice()
 {
     m_keepAliveTimer->stop();
+    m_connectTimer->stop();
     m_loggedIn = false;
     if (m_socket->state() != QAbstractSocket::UnconnectedState) {
         m_socket->abort();
@@ -132,6 +154,8 @@ void SofiaConnection::sendCommand(quint16 msgId, const QByteArray& jsonPayload)
 
 void SofiaConnection::onConnected()
 {
+    m_connectTimer->stop();
+    m_lastReceived.start();
     QJsonObject obj;
     obj.insert(QStringLiteral("EncryptType"), QStringLiteral("MD5"));
     obj.insert(QStringLiteral("LoginType"), QStringLiteral("DVRIP-Web"));
@@ -143,6 +167,7 @@ void SofiaConnection::onConnected()
 void SofiaConnection::onReadyRead()
 {
     m_readBuffer.append(m_socket->readAll());
+    m_lastReceived.start();
     // Drain as many complete packets as the buffer holds.
     while (m_readBuffer.size() >= 20) {
         const uchar* h = reinterpret_cast<const uchar*>(m_readBuffer.constData());
@@ -193,24 +218,48 @@ void SofiaConnection::handlePacket(quint16 msgId, quint32 session, const QByteAr
             m_channelCount = obj.value(QStringLiteral("ChannelNum")).toInt(1);
             m_loggedIn = true;
             m_keepAliveTimer->start();
+            setErrorString(QString());
             emit loggedIn();
+            if (m_systemInfoPending) {
+                sendSystemInfoRequest();
+            }
             return;
         }
         if (ret != -1 && !isOkCode(ret)) {
-            setErrorString(QStringLiteral("Sofia login failed (Ret %1)").arg(ret));
+            setErrorString(QStringLiteral("Sofia login failed (Ret %1)").arg(ret), false);
+            failPendingSystemInfo(QStringLiteral("Login failed (Ret %1)").arg(ret));
             emit loginFailed(ret);
             return;
         }
     }
-    // PTZ / keepalive replies: nothing to do beyond surfacing errors.
+    // Handled here rather than below: a failing SystemInfo must not turn the
+    // whole camera into an error state, the video keeps working without it.
+    if (msgId == MSG_SYSINFO + 1 || obj.value(QStringLiteral("Name")).toString() == QLatin1String("SystemInfo")) {
+        m_systemInfoPending = false;
+        const QJsonObject info = obj.value(QStringLiteral("SystemInfo")).toObject();
+        if (isOkCode(ret) && !info.isEmpty()) {
+            emit systemInfoReady(info);
+        } else {
+            emit systemInfoFailed(QStringLiteral("SystemInfo failed (Ret %1)").arg(ret));
+        }
+        return;
+    }
+    // PTZ / keepalive replies. A refused command (e.g. PTZ on a fixed camera)
+    // does not make the camera unreachable, so it is only logged.
     if (ret != -1 && !isOkCode(ret)) {
-        setErrorString(QStringLiteral("Sofia command failed (Ret %1)").arg(ret));
+        qWarning() << "Sofia command" << msgId << "failed with Ret" << ret;
     }
 }
 
 void SofiaConnection::sendKeepAlive()
 {
     if (!m_loggedIn) {
+        return;
+    }
+    // Three keep-alives without any reply (plus some slack): the link is gone.
+    const int silenceLimit = m_keepAliveTimer->interval() * 7 / 2;
+    if (m_lastReceived.isValid() && m_lastReceived.elapsed() > silenceLimit) {
+        connectionLost(QStringLiteral("The camera stopped answering"));
         return;
     }
     QJsonObject obj;
@@ -278,15 +327,54 @@ void SofiaConnection::requestSnapshot(int channel)
     sendCommand(MSG_SNAP, QJsonDocument(obj).toJson(QJsonDocument::Compact));
 }
 
+void SofiaConnection::requestSystemInfo()
+{
+    m_systemInfoPending = true;
+    if (m_loggedIn) {
+        sendSystemInfoRequest();
+    }
+}
+
+void SofiaConnection::sendSystemInfoRequest()
+{
+    QJsonObject obj;
+    obj.insert(QStringLiteral("Name"), QStringLiteral("SystemInfo"));
+    obj.insert(QStringLiteral("SessionID"), QString::fromLatin1(sessionHex()));
+    sendCommand(MSG_SYSINFO, QJsonDocument(obj).toJson(QJsonDocument::Compact));
+}
+
+void SofiaConnection::failPendingSystemInfo(const QString& reason)
+{
+    if (m_systemInfoPending) {
+        m_systemInfoPending = false;
+        emit systemInfoFailed(reason);
+    }
+}
+
 void SofiaConnection::onSocketError(QAbstractSocket::SocketError error)
 {
     Q_UNUSED(error)
+    m_connectTimer->stop();
     setErrorString(m_socket->errorString());
+    failPendingSystemInfo(m_socket->errorString());
 }
 
-void SofiaConnection::setErrorString(const QString& error)
+// The link is gone without the socket noticing (no answer to the connection
+// attempt, or silence after login): drop it and report a retryable error.
+void SofiaConnection::connectionLost(const QString& reason)
 {
-    if (m_errorString != error) {
+    qWarning() << "Sofia:" << m_hostname << reason;
+    disconnectFromDevice();
+    failPendingSystemInfo(reason);
+    setErrorString(reason);
+}
+
+void SofiaConnection::setErrorString(const QString& error, bool retryable)
+{
+    m_errorRetryable = retryable;
+    // A failure is reported even when it repeats the previous one word for
+    // word: each one is a new event (e.g. another refused reconnect attempt).
+    if (m_errorString != error || !error.isEmpty()) {
         m_errorString = error;
         emit errorStringChanged(m_errorString);
     }

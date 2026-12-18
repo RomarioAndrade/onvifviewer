@@ -51,6 +51,7 @@ Item {
                 clip: true
 
                 OnvifCameraViewer {
+                    id: tileViewer
                     anchors.fill: parent
                     camera: model.device
                     // Only the visible grid runs its players; otherwise the
@@ -66,7 +67,8 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     color: "white"
-                    text: i18n("Cannot reach the camera")
+                    text: model.reconnecting ? i18n("Cannot reach the camera. Reconnecting…")
+                                             : i18n("Cannot reach the camera")
                     visible: model.errorString
                 }
 
@@ -91,7 +93,8 @@ Item {
                         }
                         CameraStatusBadge {
                             errorString: model.errorString
-                            isLive: !model.errorString && String(model.device.streamUri).length > 0
+                            isLive: !model.errorString && tileViewer.isLive
+                            reconnecting: model.reconnecting || (!model.errorString && tileViewer.reconnecting)
                         }
                     }
                 }

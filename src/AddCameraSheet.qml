@@ -36,6 +36,11 @@ Kirigami.OverlaySheet {
          : mode === 2 ? i18n("Demonstration cameras")
          : i18n("Add a camera")
 
+    // Same bottom gap as DeviceSettingsSheet: without it a long list (e.g.
+    // many discovered cameras) runs flush into the window's bottom edge.
+    height: parent ? Math.min(implicitHeight, parent.height - y - Kirigami.Units.gridUnit * 3)
+                   : implicitHeight
+
     onVisibleChanged: {
         if (visible) {
             mode = 0
@@ -156,11 +161,12 @@ Kirigami.OverlaySheet {
 
                 Repeater {
                     model: deviceDiscover.matchList
-                    delegate: Controls.ItemDelegate {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 22
-                        icon.name: "camera-video"
-                        text: modelData.name + " (" + modelData.hardware + ")"
+                    // Name and model, with the address below it, so cameras
+                    // of the same model can be told apart.
+                    delegate: AddOption {
+                        iconName: "camera-video"
+                        title: modelData.name + " (" + modelData.hardware + ")"
+                        subtitle: modelData.host
                         onClicked: {
                             selectedIndex = deviceManager.appendDevice()
                             var newDevice = deviceManager.at(selectedIndex)
@@ -229,6 +235,11 @@ Kirigami.OverlaySheet {
                     }
                 }
             }
+        }
+        // See DeviceSettingsSheet: reserve the bottom strip OverlaySheet's
+        // scroll area cannot reach, so the last row is never cut off.
+        Item {
+            Layout.preferredHeight: Math.max(0, Kirigami.Units.largeSpacing * 2 - parent.spacing)
         }
     }
 }

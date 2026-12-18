@@ -16,7 +16,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: onvifviewer\n"
-"Report-Msgid-Bugs-To: https://gitlab.com/caspermeijn/onvifviewer/issues\n"
+"Report-Msgid-Bugs-To: https://github.com/RomarioAndrade/onvifviewer/issues\n"
 "PO-Revision-Date: 2019-11-10 07:04+0000\n"
 "Last-Translator: TaroWL <harry1211_wl@outlook.com>\n"
 "Language-Team: Chinese (Simplified) <https://hosted.weblate.org/projects/"
@@ -28,123 +28,316 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 3.10-dev\n"
 
-#: main.cpp:54
+#: main.cpp:97
 msgid "ONVIFViewer"
 msgstr "ONVIFViewer"
 
-#: main.cpp:55 main.cpp:70
+#: main.cpp:98 main.cpp:121
 msgid "View and control network cameras using the ONVIF protocol"
 msgstr "使用ONVIF协议观看和控制网络摄像头"
 
-#: main.cpp:60 rc.cpp:1
+#: main.cpp:101
+msgid ""
+"This is a fork of ONVIFViewer, ported to Qt 6 / KDE Frameworks 6 and "
+"extended with camera discovery, PTZ control, recording and support for "
+"cameras that don't fully comply with the ONVIF specification. All credit for "
+"the original application goes to Casper Meijn (https://gitlab.com/"
+"caspermeijn/onvifviewer)."
+msgstr ""
+"这是 ONVIFViewer 的一个分支，已移植到 Qt 6 / KDE Frameworks 6，并新增了摄像头"
+"发现、PTZ 控制、录像以及对未完全符合 ONVIF 规范的摄像头的支持。原始应用的全部"
+"功劳归于 Casper Meijn（https://gitlab.com/caspermeijn/onvifviewer）。"
+
+#: main.cpp:108 rc.cpp:1
 msgctxt "NAME OF TRANSLATORS"
 msgid "Your names"
 msgstr "TaroWL"
 
-#: main.cpp:61 rc.cpp:2
+#: main.cpp:109 rc.cpp:2
 msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "harry1211_wl@outlook.com"
 
-#: main.cpp:66
-msgid "Main developer"
-msgstr "主要开发者"
+#: main.cpp:114
+msgid "Maintainer (Qt 6 / KF6 port)"
+msgstr "维护者（Qt 6 / KF6 移植）"
 
-#: AddDemoCamera.qml:23
-msgid "Add demo camera"
+#: main.cpp:116
+msgid "Original author"
+msgstr "原作者"
+
+#: AddCameraSheet.qml:35
+msgid "Discovered cameras"
+msgstr "已发现的摄像头"
+
+#: AddCameraSheet.qml:36
+msgid "Demonstration cameras"
+msgstr "演示摄像头"
+
+#: AddCameraSheet.qml:37
+msgid "Add a camera"
+msgstr "添加摄像头"
+
+#: AddCameraSheet.qml:99
+msgid "Back"
+msgstr "返回"
+
+#: AddCameraSheet.qml:113
+msgid "Automatically discover camera"
+msgstr "自动发现摄像头"
+
+#: AddCameraSheet.qml:114
+msgid "Automatically find a camera in your network."
+msgstr "在网络中找到一个摄像头。"
+
+#: AddCameraSheet.qml:119
+msgid "Manually add camera"
+msgstr "手动添加摄像头"
+
+#: AddCameraSheet.qml:120
+msgid "Provide the connection parameters (hostname or stream URL) yourself."
+msgstr "自行提供连接参数（主机名或流 URL）。"
+
+#: AddCameraSheet.qml:125
+msgid "Add Sofia / XMEye camera"
+msgstr "添加 Sofia / XMEye 摄像头"
+
+#: AddCameraSheet.qml:126
+msgid ""
+"Native protocol for XiongMai cameras without working ONVIF (port 34567)."
+msgstr "适用于 ONVIF 不可用的雄迈（XiongMai）摄像头的原生协议（端口 34567）。"
+
+#: AddCameraSheet.qml:131
+msgid "Add demonstration camera"
 msgstr "添加演示摄像头"
 
-#: DeviceSettingsPage.qml:29
-msgid "New manual device"
-msgstr "新手动设备"
+#: AddCameraSheet.qml:132
+msgid ""
+"A demonstration camera shows you some of the capabilities, without owning a "
+"camera."
+msgstr "演示摄像头可以在您没有摄像头的情况下展示部分功能。"
 
-#: DeviceSettingsPage.qml:29
-msgid "Device settings"
-msgstr "设备设置"
+#: AddCameraSheet.qml:146
+msgid "Searching for cameras…"
+msgstr "正在搜索摄像头…"
 
-#: DeviceSettingsPage.qml:58
-msgid "Connection settings"
-msgstr "连接设置"
+#: AddCameraSheet.qml:147
+msgid "Looking for ONVIF and Sofia/XMEye cameras on your local network."
+msgstr "正在本地网络中查找 ONVIF 和 Sofia/XMEye 摄像头。"
 
-#: DeviceSettingsPage.qml:61
-msgid "Camera name:"
-msgstr "摄像头名字："
+#: AddCameraSheet.qml:156
+msgid "Click on a discovered camera to add it:"
+msgstr "单击发现的摄像头以添加它："
 
-#: DeviceSettingsPage.qml:62
-msgid "e.g. Backyard"
-msgstr "例如后院"
+#: CameraGridView.qml:67
+msgid "Cannot reach the camera. Reconnecting…"
+msgstr "无法连接到摄像头。正在重新连接…"
 
-#: DeviceSettingsPage.qml:70
-msgid "Hostname:"
-msgstr "主机名："
+#: CameraGridView.qml:68 CameraSingleView.qml:263
+msgid "Cannot reach the camera"
+msgstr "无法连接到摄像头"
 
-#: DeviceSettingsPage.qml:71
-msgid "e.g. ipcam.local or 192.168.0.12"
-msgstr "例如 ipcam.local 或者 192.168.0.12"
-
-#: DeviceSettingsPage.qml:79
-msgid "Username:"
-msgstr "用户名:"
-
-#: DeviceSettingsPage.qml:87
-msgid "Password:"
-msgstr "密码:"
-
-#: DeviceSettingsPage.qml:97
-msgid "Camera properties"
-msgstr "摄像头属性"
-
-#: DeviceSettingsPage.qml:100
-msgid "Enable camera movement fix"
-msgstr "启用摄像头移动与固定"
-
-#: DeviceSettingsPage.qml:109
-msgid "Remove camera"
-msgstr "移除摄像头"
-
-#: DeviceViewerPage.qml:26 OverviewPage.qml:146
+#: CameraGridView.qml:86 CameraSingleView.qml:90 DeviceSettingsSheet.qml:74
+#: MainPage.qml:92
 msgid "Camera %1"
 msgstr "摄像头 %1"
 
-#: DeviceViewerPage.qml:29
-msgctxt "opens pan/tilt/zoom overlay"
-msgid "Move"
-msgstr "移动"
+#: CameraInfoDialog.qml:33 CameraSingleView.qml:200
+msgid "Camera information"
+msgstr "摄像头信息"
 
-#: DeviceViewerPage.qml:37
-msgctxt "opens device information overlay"
-msgid "Device information"
-msgstr "设备信息"
+#: CameraInfoDialog.qml:50
+msgid "Manufacturer"
+msgstr "制造商"
 
-#: DeviceViewerPage.qml:88
-msgid "Saving current position as home"
-msgstr "保存当前位置为主要位置"
+#: CameraInfoDialog.qml:52
+msgid "Model"
+msgstr "型号"
 
-#: DeviceViewerPage.qml:143
-msgid "Device information"
-msgstr "设备信息"
+#: CameraInfoDialog.qml:54
+msgid "Firmware version"
+msgstr "固件版本"
 
-#: DeviceViewerPage.qml:149
-msgid "Manufacturer:"
-msgstr "制造商:"
+#: CameraInfoDialog.qml:56
+msgid "Serial number"
+msgstr "序列号"
 
-#: DeviceViewerPage.qml:156
-msgid "Model:"
-msgstr "型号:"
+#: CameraInfoDialog.qml:57
+msgid "Hardware ID"
+msgstr "硬件 ID"
 
-#: DeviceViewerPage.qml:163
-msgid "Firmware version:"
-msgstr "固件版本:"
+#: CameraInfoDialog.qml:58
+msgid "Firmware build date"
+msgstr "固件编译日期"
 
-#: DeviceViewerPage.qml:170
-msgid "Serial number:"
-msgstr "序列号:"
+#: CameraInfoDialog.qml:59
+msgid "Hardware"
+msgstr "硬件"
 
-#: DeviceViewerPage.qml:177
-msgid "Hardware identifier:"
-msgstr "硬件标识符:"
+#: CameraInfoDialog.qml:60
+msgid "Hardware version"
+msgstr "硬件版本"
 
-#: DeviceViewerPage.qml:197
+#: CameraInfoDialog.qml:61
+msgid "Running time"
+msgstr "运行时间"
+
+#: CameraInfoDialog.qml:62
+msgid "Video inputs"
+msgstr "视频输入"
+
+#: CameraInfoDialog.qml:63
+msgid "Extra streams"
+msgstr "附加码流"
+
+#: CameraInfoDialog.qml:64
+msgid "Digital channels"
+msgstr "数字通道"
+
+#: CameraInfoDialog.qml:65
+msgid "Video outputs"
+msgstr "视频输出"
+
+#: CameraInfoDialog.qml:66
+msgid "Audio inputs"
+msgstr "音频输入"
+
+#: CameraInfoDialog.qml:67
+msgid "Two-way audio inputs"
+msgstr "双向对讲输入"
+
+#: CameraInfoDialog.qml:68
+msgid "Two-way audio outputs"
+msgstr "双向对讲输出"
+
+#: CameraInfoDialog.qml:69
+msgid "Alarm inputs"
+msgstr "报警输入"
+
+#: CameraInfoDialog.qml:70
+msgid "Alarm outputs"
+msgstr "报警输出"
+
+#: CameraInfoDialog.qml:71
+msgid "Encryption version"
+msgstr "加密版本"
+
+#: CameraInfoDialog.qml:72
+msgid "Last firmware update"
+msgstr "上次固件更新"
+
+#: CameraInfoDialog.qml:82
+msgctxt "running time: days, hours, minutes"
+msgid "%1 d %2 h %3 min"
+msgstr "%1 天 %2 小时 %3 分钟"
+
+#: CameraInfoDialog.qml:97
+msgid "Copy"
+msgstr "复制"
+
+#: CameraInfoDialog.qml:104
+msgid "Camera information copied to the clipboard."
+msgstr "摄像头信息已复制到剪贴板。"
+
+#: CameraInfoDialog.qml:108 RecordingsPage.qml:126 SdCardPage.qml:91
+msgid "Refresh"
+msgstr "刷新"
+
+#: CameraInfoDialog.qml:125 DeviceSettingsSheet.qml:117
+msgid "Sofia / XMEye (native)"
+msgstr "Sofia / XMEye（原生）"
+
+#: CameraInfoDialog.qml:125 DeviceSettingsSheet.qml:116
+msgid "ONVIF"
+msgstr "ONVIF"
+
+#: CameraInfoDialog.qml:123
+msgctxt "camera name - protocol"
+msgid "%1 – %2"
+msgstr "%1 – %2"
+
+#: CameraInfoDialog.qml:151
+msgid ""
+"The camera is not connected. The information is available once it connects."
+msgstr "摄像头未连接。连接后即可查看这些信息。"
+
+#: CameraInfoDialog.qml:153
+msgid "The camera did not answer."
+msgstr "摄像头没有响应。"
+
+#: CameraInfoDialog.qml:156
+msgid "Could not refresh the information: %1"
+msgstr "无法刷新信息：%1"
+
+#: CameraInfoDialog.qml:157
+msgid "The information is not available: %1"
+msgstr "信息不可用：%1"
+
+#: CameraSingleView.qml:68
+msgid "Recording to %1"
+msgstr "正在录制到 %1"
+
+#: CameraSingleView.qml:70
+msgid "Recording saved to %1"
+msgstr "录像已保存到 %1"
+
+#: CameraSingleView.qml:74
+msgid "Recording error: %1"
+msgstr "录像错误：%1"
+
+#: CameraSingleView.qml:146
+msgctxt "recording indicator, %1 is the elapsed time (01:23)"
+msgid "REC %1"
+msgstr "REC %1"
+
+#: CameraSingleView.qml:156 RecordingPlayerPage.qml:249
+#: SdCardPlayerPage.qml:241
+msgctxt "enable preview audio"
+msgid "Unmute"
+msgstr "取消静音"
+
+#: CameraSingleView.qml:156 RecordingPlayerPage.qml:249
+#: SdCardPlayerPage.qml:241
+msgctxt "disable preview audio"
+msgid "Mute"
+msgstr "静音"
+
+#: CameraSingleView.qml:170
+msgid "Stop recording"
+msgstr "停止录制"
+
+#: CameraSingleView.qml:170
+msgid "Record"
+msgstr "录制"
+
+#: CameraSingleView.qml:184
+msgid "Stop recording and save the video file"
+msgstr "停止录制并保存视频文件"
+
+#: CameraSingleView.qml:185
+msgid "Record the video of this camera to a file in %1"
+msgstr "将此摄像头的视频录制到 %1 中的文件"
+
+#: CameraSingleView.qml:191
+#, fuzzy
+msgid "Recordings of this camera"
+msgstr "录像（所有摄像头）"
+
+#: CameraSingleView.qml:209
+msgid "Settings"
+msgstr "设置"
+
+#: CameraSingleView.qml:218
+msgctxt "leave fullscreen"
+msgid "Exit fullscreen"
+msgstr "退出全屏"
+
+#: CameraSingleView.qml:218
+msgctxt "enter fullscreen"
+msgid "Fullscreen"
+msgstr "全屏"
+
+#: CameraSingleView.qml:237
 msgid ""
 "This camera is currently only opened as a preview. This means that the "
 "device is not loaded the next time you open this application. If you want to "
@@ -153,97 +346,573 @@ msgstr ""
 "此摄像头当前仅作为预览打开，下次打开此应用程序时不会加载设备。如果要保存此设"
 "备，需要单击“保存”按钮。"
 
-#: DeviceViewerPage.qml:222
-msgid ""
-"An error occurred during communication with the camera.\n"
-"\n"
-"Technical details: %1\n"
-msgstr ""
-"与摄像头通讯时发生错误。\n"
-"\n"
-"技术细节: %1\n"
+#: CameraSingleView.qml:266
+msgid "Trying again automatically. Technical details: %1"
+msgstr "正在自动重试。技术详情：%1"
 
-#: DiscoverCamera.qml:25
-msgid "Discover camera"
-msgstr "发现摄像头"
+#: CameraSingleView.qml:267
+msgid "Technical details: %1"
+msgstr "技术详情：%1"
 
-#: DiscoverCamera.qml:33
-msgid "No camera discovered in the local network."
-msgstr "本地网络中未发现摄像头。"
+#: CameraSingleView.qml:269
+msgctxt "retry connecting to the camera"
+msgid "Reconnect"
+msgstr "重新连接"
 
-#: DiscoverCamera.qml:41
-msgid "Click on a discovered camera to add it:"
-msgstr "单击发现的摄像头以添加它："
+#: CameraSingleView.qml:280 DeviceSettingsSheet.qml:305
+msgid "Create diagnostic report…"
+msgstr "创建诊断报告…"
 
-#: OnvifCameraViewer.qml:30
+#: CameraSingleView.qml:331
+msgid "Saving current position as home"
+msgstr "保存当前位置为主要位置"
+
+#: CameraStatusBadge.qml:38
+msgctxt "camera stream status"
+msgid "Live"
+msgstr "直播"
+
+#: CameraStatusBadge.qml:39
+msgctxt "camera stream status"
+msgid "Error"
+msgstr "错误"
+
+#: CameraStatusBadge.qml:40
+msgctxt "camera stream status"
+msgid "Reconnecting…"
+msgstr "正在重新连接…"
+
+#: CameraStatusBadge.qml:41
+msgctxt "camera stream status"
+msgid "Connecting…"
+msgstr "正在连接…"
+
+#: DeviceSettingsSheet.qml:34
+msgid "New camera"
+msgstr "新摄像头"
+
+#: DeviceSettingsSheet.qml:34 MainPage.qml:127
+msgid "Camera settings"
+msgstr "摄像头设置"
+
+#: DeviceSettingsSheet.qml:65
+msgid "Choose recording folder"
+msgstr "选择录像文件夹"
+
+#: DeviceSettingsSheet.qml:72
+msgid "Remove camera?"
+msgstr "移除摄像头？"
+
+#: DeviceSettingsSheet.qml:73
+msgid "\"%1\" will be removed from the list."
+msgstr "“%1”将从列表中移除。"
+
+#: DeviceSettingsSheet.qml:95
+msgid "Connection settings"
+msgstr "连接设置"
+
+#: DeviceSettingsSheet.qml:98
+msgid "Camera name:"
+msgstr "摄像头名字："
+
+#: DeviceSettingsSheet.qml:101
+msgid "e.g. Backyard"
+msgstr "例如后院"
+
+#: DeviceSettingsSheet.qml:110
+msgid "Protocol:"
+msgstr "协议："
+
+#: DeviceSettingsSheet.qml:136
+msgid "IP address:"
+msgstr "IP 地址："
+
+#: DeviceSettingsSheet.qml:136
+msgid "Hostname:"
+msgstr "主机名："
+
+#: DeviceSettingsSheet.qml:139
+msgid "e.g. 192.168.0.12 (port 34567)"
+msgstr "例如 192.168.0.12（端口 34567）"
+
+#: DeviceSettingsSheet.qml:140
+msgid "e.g. ipcam.local or 192.168.0.12"
+msgstr "例如 ipcam.local 或者 192.168.0.12"
+
+#: DeviceSettingsSheet.qml:148
+msgid "Manual stream URL:"
+msgstr "手动流 URL："
+
+#: DeviceSettingsSheet.qml:152
+msgid "e.g. rtsp://192.168.0.12:554/stream"
+msgstr "例如 rtsp://192.168.0.12:554/stream"
+
+#: DeviceSettingsSheet.qml:160
+msgid "Username:"
+msgstr "用户名:"
+
+#: DeviceSettingsSheet.qml:170
+msgid "Password:"
+msgstr "密码:"
+
+#: DeviceSettingsSheet.qml:182
+msgid "Stream transport:"
+msgstr "流传输方式："
+
+#: DeviceSettingsSheet.qml:192
+msgid "Automatic (camera default)"
+msgstr "自动（摄像头默认）"
+
+#: DeviceSettingsSheet.qml:193
+msgid "UDP (RTP unicast)"
+msgstr "UDP（RTP 单播）"
+
+#: DeviceSettingsSheet.qml:194
+msgid "TCP (RTSP)"
+msgstr "TCP（RTSP）"
+
+#: DeviceSettingsSheet.qml:195
+msgid "RTSP over HTTP"
+msgstr "RTSP over HTTP"
+
+#: DeviceSettingsSheet.qml:212
+msgid "Video profile:"
+msgstr "视频配置："
+
+#: DeviceSettingsSheet.qml:220
+msgid "Main stream (high quality)"
+msgstr "主码流（高画质）"
+
+#: DeviceSettingsSheet.qml:221
+msgid "Substream (fast, lower quality)"
+msgstr "子码流（流畅，画质较低）"
+
+#: DeviceSettingsSheet.qml:224 OnvifCameraViewer.qml:99
 msgid "Loading…"
 msgstr "正在加载…"
 
-#: OverviewPage.qml:25
-msgid "Overview"
-msgstr "概观"
+#: DeviceSettingsSheet.qml:247
+msgid "Recording (all cameras)"
+msgstr "录像（所有摄像头）"
 
-#: OverviewPage.qml:30
-msgctxt "adds a new camera"
-msgid "Add"
-msgstr "添加"
+#: DeviceSettingsSheet.qml:251
+msgid "Save folder:"
+msgstr "保存文件夹："
 
-#: OverviewPage.qml:37
-msgctxt "opens the \"About\" menu"
+#: DeviceSettingsSheet.qml:261
+msgid "Browse…"
+msgstr "浏览…"
+
+#: DeviceSettingsSheet.qml:267
+msgid "Split every:"
+msgstr "分段时长："
+
+#: DeviceSettingsSheet.qml:277
+msgid "Don't split"
+msgstr "不分段"
+
+#: DeviceSettingsSheet.qml:277
+msgid "%1 min"
+msgstr "%1 分钟"
+
+#: DeviceSettingsSheet.qml:281
+msgid "Record substream:"
+msgstr "录制子码流："
+
+#: DeviceSettingsSheet.qml:285
+msgid "Smaller files (lower resolution)"
+msgstr "文件更小（分辨率较低）"
+
+#: DeviceSettingsSheet.qml:289
+msgid "Camera properties"
+msgstr "摄像头属性"
+
+#: DeviceSettingsSheet.qml:293
+msgid "Enable camera movement fix"
+msgstr "启用摄像头移动与固定"
+
+#: DeviceSettingsSheet.qml:317
+msgid "Remove camera"
+msgstr "移除摄像头"
+
+#: DiagnosticReportPage.qml:36
+msgid "Diagnostic report"
+msgstr "诊断报告"
+
+#: DiagnosticReportPage.qml:44
+msgid "Save diagnostic report"
+msgstr "保存诊断报告"
+
+#: DiagnosticReportPage.qml:46
+msgid "JSON files (*.json)"
+msgstr "JSON 文件 (*.json)"
+
+#: DiagnosticReportPage.qml:53
+msgid "Report saved to %1"
+msgstr "报告已保存到 %1"
+
+#: DiagnosticReportPage.qml:56
+msgid "The report could not be saved."
+msgstr "无法保存报告。"
+
+#: DiagnosticReportPage.qml:78
+msgid "Help improve support for this camera"
+msgstr "帮助改进对此摄像头的支持"
+
+#: DiagnosticReportPage.qml:83
+msgid ""
+"This test sends a series of read-only ONVIF requests to the camera \"%1\" "
+"and records how it answers. The report helps add support for cameras that "
+"don't fully follow the ONVIF standard and fix bugs. The test does not change "
+"any camera setting."
+msgstr ""
+"此测试会向摄像头“%1”发送一系列只读的 ONVIF 请求，并记录其响应。该报告有助于为"
+"未完全遵循 ONVIF 标准的摄像头添加支持并修复错误。测试不会更改任何摄像头设置。"
+
+#: DiagnosticReportPage.qml:89
+msgid "What the report contains"
+msgstr "报告包含的内容"
+
+#: DiagnosticReportPage.qml:92
+msgid "Manufacturer, model and firmware version"
+msgstr "制造商、型号和固件版本"
+
+#: DiagnosticReportPage.qml:93
+msgid "The services, video profiles and stream addresses the camera offers"
+msgstr "摄像头提供的服务、视频配置文件和流地址"
+
+#: DiagnosticReportPage.qml:94
+msgid "The camera's raw replies and any errors"
+msgstr "摄像头的原始响应以及任何错误"
+
+#: DiagnosticReportPage.qml:95
+msgid "The application version and operating system"
+msgstr "应用程序版本和操作系统"
+
+#: DiagnosticReportPage.qml:101
+msgid "What is removed from it"
+msgstr "会被移除的内容"
+
+#: DiagnosticReportPage.qml:104
+msgid "Username and password, also when they appear inside stream addresses"
+msgstr "用户名和密码（包括出现在流地址中的）"
+
+#: DiagnosticReportPage.qml:105
+msgid "Serial number, MAC addresses and unique identifiers"
+msgstr "序列号、MAC 地址和唯一标识符"
+
+#: DiagnosticReportPage.qml:106
+msgid "IP addresses and the camera's host name"
+msgstr "IP 地址和摄像头的主机名"
+
+#: DiagnosticReportPage.qml:114
+msgid ""
+"Nothing is sent automatically. When the test finishes you can read the whole "
+"report and decide whether to save or share it."
+msgstr ""
+"不会自动发送任何内容。测试完成后，您可以阅读完整报告，并决定是否保存或分享。"
+
+#: DiagnosticReportPage.qml:117
+msgid "Run test"
+msgstr "运行测试"
+
+#: DiagnosticReportPage.qml:135
+msgid "Testing: %1"
+msgstr "正在测试：%1"
+
+#: DiagnosticReportPage.qml:141
+msgid "%1 request done"
+msgid_plural "%1 requests done"
+msgstr[0] "已完成 %1 个请求"
+
+#: DiagnosticReportPage.qml:147 SdCardPage.qml:178
+msgid "Cancel"
+msgstr "取消"
+
+#: DiagnosticReportPage.qml:171
+msgid "Unknown camera"
+msgstr "未知摄像头"
+
+#: DiagnosticReportPage.qml:178
+msgid "Firmware: %1"
+msgstr "固件：%1"
+
+#: DiagnosticReportPage.qml:183
+msgid "%1 requests succeeded, %2 failed"
+msgstr "%1 个请求成功，%2 个失败"
+
+#: DiagnosticReportPage.qml:191
+msgid "Findings"
+msgstr "发现"
+
+#: DiagnosticReportPage.qml:217
+msgid "Full report"
+msgstr "完整报告"
+
+#: DiagnosticReportPage.qml:220
+msgid ""
+"This is exactly what would be shared. Check it before sending it to anyone."
+msgstr "这就是将要分享的全部内容。发送给任何人之前请先检查。"
+
+#: DiagnosticReportPage.qml:239
+msgid "Save to file…"
+msgstr "保存到文件…"
+
+#: DiagnosticReportPage.qml:247
+msgid "Copy to clipboard"
+msgstr "复制到剪贴板"
+
+#: DiagnosticReportPage.qml:254
+msgid "Report copied to the clipboard."
+msgstr "报告已复制到剪贴板。"
+
+#: DiagnosticReportPage.qml:262
+msgid "Run again"
+msgstr "再次运行"
+
+#: MainPage.qml:54
+msgid "Cameras"
+msgstr "摄像头"
+
+#: MainPage.qml:64 RecordingsPage.qml:150
+msgid "All cameras"
+msgstr "所有摄像头"
+
+#: MainPage.qml:115 RecordingsPage.qml:32
+#, fuzzy
+msgid "Recordings"
+msgstr "录制"
+
+#: MainPage.qml:121
+msgid "Add camera"
+msgstr "添加摄像头"
+
+#: MainPage.qml:134
 msgid "About"
 msgstr "关于"
 
-#: OverviewPage.qml:57
-msgid "Automaticly discover camera"
-msgstr "自动发现摄像头"
+#: MainPage.qml:154
+msgid "No cameras yet"
+msgstr "尚无摄像头"
 
-#: OverviewPage.qml:66
-msgid "Automatically find a camera in your network."
-msgstr "在网络中找到一个摄像头。"
+#: MainPage.qml:155
+msgid "Add a network camera to start viewing and controlling it."
+msgstr "添加网络摄像头即可开始观看和控制。"
 
-#: OverviewPage.qml:75
+#: MainPage.qml:157
+msgctxt "adds a new camera"
+msgid "Add camera"
+msgstr "添加摄像头"
+
+#: OnvifCameraViewer.qml:98 OnvifCameraViewer.qml:123
+msgid "Connection lost. Reconnecting…"
+msgstr "连接已断开。正在重新连接…"
+
+#: OnvifCameraViewer.qml:99
+msgid "Snapshot unavailable"
+msgstr "快照不可用"
+
+#: RecordingPlayerPage.qml:84
 #, fuzzy
-msgid "Add demonstration camera"
-msgstr "添加演示摄像头"
+msgid "Recording"
+msgstr "录制"
 
-#: OverviewPage.qml:83
+#: RecordingPlayerPage.qml:90 RecordingsPage.qml:204
+msgid "Open with the default player"
+msgstr ""
+
+#: RecordingPlayerPage.qml:99 RecordingsPage.qml:209
+msgid "Move to trash"
+msgstr ""
+
+#: RecordingPlayerPage.qml:107 RecordingsPage.qml:184
+msgid "Move to trash?"
+msgstr ""
+
+#: RecordingPlayerPage.qml:108 RecordingsPage.qml:185
 #, fuzzy
+msgid "The recording \"%1\" will be moved to the trash."
+msgstr "“%1”将从列表中移除。"
+
+#: RecordingPlayerPage.qml:163 RecordingsPage.qml:175
+#, fuzzy
+msgid "The recording could not be moved to the trash."
+msgstr "无法保存报告。"
+
+#: RecordingPlayerPage.qml:171
+msgid "This recording cannot be played: %1"
+msgstr ""
+
+#: RecordingPlayerPage.qml:199
+#, fuzzy
+msgid "Previous recording"
+msgstr "停止录制"
+
+#: RecordingPlayerPage.qml:209 SdCardPlayerPage.qml:195
+msgid "Pause"
+msgstr ""
+
+#: RecordingPlayerPage.qml:209 RecordingsPage.qml:199 SdCardPage.qml:192
+#: SdCardPlayerPage.qml:195
+msgid "Play"
+msgstr ""
+
+#: RecordingPlayerPage.qml:217
+#, fuzzy
+msgid "Next recording"
+msgstr "停止录制"
+
+#: RecordingsPage.qml:69
+msgctxt "recording start time, then its segment number"
+msgid "%1 (part %2)"
+msgstr ""
+
+#: RecordingsPage.qml:114 SdCardPage.qml:76 SdCardPlayerPage.qml:72
+msgid "SD card"
+msgstr ""
+
+#: RecordingsPage.qml:115
+msgid "Recordings stored on the camera's SD card"
+msgstr ""
+
+#: RecordingsPage.qml:121
+#, fuzzy
+msgid "Open folder"
+msgstr "保存文件夹："
+
+#: RecordingsPage.qml:141 SdCardPage.qml:107
+#, fuzzy
+msgid "Camera:"
+msgstr "摄像头"
+
+#: RecordingsPage.qml:164
+#, fuzzy
+msgid "1 recording"
+msgid_plural "%1 recordings"
+msgstr[0] "停止录制"
+
+#: RecordingsPage.qml:230
+msgid "No recordings of this camera yet"
+msgstr ""
+
+#: RecordingsPage.qml:231
+#, fuzzy
+msgid "No recordings yet"
+msgstr "停止录制"
+
+#: RecordingsPage.qml:232
+msgid "Videos recorded with the Record button are saved in %1."
+msgstr ""
+
+#: RecordingsPage.qml:292 SdCardPage.qml:271
+#, fuzzy
+msgctxt "a recording still being written"
+msgid "Recording"
+msgstr "录制"
+
+#: RecordingsPage.qml:308
+msgctxt "camera name · file size"
+msgid "%1 · %2"
+msgstr ""
+
+#: SdCardPage.qml:120
+msgid "Previous day"
+msgstr ""
+
+#: SdCardPage.qml:135
+msgid "Next day"
+msgstr ""
+
+#: SdCardPage.qml:144
+msgid "Newest day"
+msgstr ""
+
+#: SdCardPage.qml:158
+msgid "Could not list the recordings on the SD card: %1"
+msgstr ""
+
+#: SdCardPage.qml:170
+msgid "Downloading %2 (%3%), 1 more waiting"
+msgid_plural "Downloading %2 (%3%), %1 more waiting"
+msgstr[0] ""
+
+#: SdCardPage.qml:173 SdCardPlayerPage.qml:124
+msgid "Downloading %1 (%2%)"
+msgstr ""
+
+#: SdCardPage.qml:175
+msgid "Download failed: %1"
+msgstr ""
+
+#: SdCardPage.qml:197 SdCardPage.qml:283
+#, fuzzy
+msgid "Download to the recording folder"
+msgstr "选择录像文件夹"
+
+#: SdCardPage.qml:222
+msgid "No camera with an SD card is connected"
+msgstr ""
+
+#: SdCardPage.qml:223
+msgid "No recordings on this day"
+msgstr ""
+
+#: SdCardPage.qml:224
+msgid "The SD card has no recordings"
+msgstr ""
+
+#: SdCardPage.qml:226
 msgid ""
-"These demonstration cameras show you some on the capabilities, without "
-"owning a camera."
-msgstr "这些样例摄像头向您展示了一些功能，而不需要拥有一个摄像头。"
+"Cameras that support ONVIF Profile G (recording search and playback) show "
+"their SD card here once connected."
+msgstr ""
 
-#: OverviewPage.qml:91
-msgid "Manually add camera"
-msgstr "手动添加摄像头"
+#: SdCardPage.qml:264
+#, fuzzy
+msgctxt "start time – end time"
+msgid "%1 – %2"
+msgstr "%1 – %2"
 
-#: OverviewPage.qml:101
-msgid ""
-"Manually adding a camera means that you need to provide the connection "
-"parameters yourself."
-msgstr "手动添加摄像头需要您自己提供连接参数。"
+#: SdCardPage.qml:273
+msgctxt "duration · video source"
+msgid "%1 · %2"
+msgstr ""
 
-#: OverviewPage.qml:121
-msgid "You can add a camera by clicking the \"Add\" button below."
-msgstr "您可以通过单击下面的“添加”按钮添加摄像头。"
+#: SdCardPage.qml:283
+msgid "Downloading"
+msgstr ""
 
-#: OverviewPage.qml:168
-msgid "An error occurred during communication with the camera."
-msgstr "与摄像头通信时发生错误。"
+#: SdCardPlayerPage.qml:58
+#, fuzzy
+msgid "The camera is not connected."
+msgstr "摄像头没有响应。"
 
-#: OverviewPage.qml:176
-msgid "The camera doesn't support the retrieval of snapshots."
-msgstr "摄像头不支持快照检索。"
+#: SdCardPlayerPage.qml:87
+msgid "Download this hour"
+msgstr ""
 
-#: OverviewPage.qml:199
-msgctxt "Go to view a camera"
-msgid "View"
-msgstr "观看"
+#: SdCardPlayerPage.qml:114 SdCardPlayerPage.qml:115
+#, fuzzy
+msgid "The recording cannot be played: %1"
+msgstr "无法保存报告。"
 
-#: OverviewPage.qml:208
-msgctxt "Go to settings of a camera"
-msgid "Settings"
-msgstr "设置"
+#: SdCardPlayerPage.qml:126
+#, fuzzy
+msgid "Saved to %1"
+msgstr "报告已保存到 %1"
+
+#: SdCardPlayerPage.qml:169
+#, fuzzy
+msgid "End of the recording"
+msgstr "停止录制"
+
+#: SdCardPlayerPage.qml:186
+msgid "Back 30 seconds"
+msgstr ""
+
+#: SdCardPlayerPage.qml:208
+msgid "Forward 30 seconds"
+msgstr ""
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:11
 msgid ""
@@ -276,9 +945,8 @@ msgid "The camera settings page"
 msgstr "摄像头设置页"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:42
-#, fuzzy
 msgid "This is a minor release, with the following changes:"
-msgstr "这是一个次要版本，具有以下改进："
+msgstr "这是一个次要版本，包含以下更改："
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:44
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:57
@@ -288,13 +956,13 @@ msgstr "一些小的改进"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:45
 msgid "Now requires Qt 5.12"
-msgstr ""
+msgstr "现在需要 Qt 5.12"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:46
 msgid ""
 "Removed option for including breeze icons in the binary, however is it "
 "configured as fallback theme"
-msgstr ""
+msgstr "移除了将 Breeze 图标打包进二进制文件的选项，改为将其配置为后备主题"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:52
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:63
@@ -401,6 +1069,64 @@ msgstr "增加了对缩放的支持"
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:129
 msgid "Improved build system"
 msgstr "改进了构建系统"
+
+#~ msgctxt "recording indicator"
+#~ msgid "● REC"
+#~ msgstr "● REC"
+
+#~ msgid "Main developer"
+#~ msgstr "主要开发者"
+
+#~ msgid "New manual device"
+#~ msgstr "新手动设备"
+
+#~ msgid "Device settings"
+#~ msgstr "设备设置"
+
+#~ msgctxt "opens pan/tilt/zoom overlay"
+#~ msgid "Move"
+#~ msgstr "移动"
+
+#~ msgctxt "opens device information overlay"
+#~ msgid "Device information"
+#~ msgstr "设备信息"
+
+#~ msgid ""
+#~ "An error occurred during communication with the camera.\n"
+#~ "\n"
+#~ "Technical details: %1\n"
+#~ msgstr ""
+#~ "与摄像头通讯时发生错误。\n"
+#~ "\n"
+#~ "技术细节: %1\n"
+
+#~ msgid "No camera discovered in the local network."
+#~ msgstr "本地网络中未发现摄像头。"
+
+#~ msgid "Overview"
+#~ msgstr "概观"
+
+#~ msgctxt "adds a new camera"
+#~ msgid "Add"
+#~ msgstr "添加"
+
+#~ msgid ""
+#~ "Manually adding a camera means that you need to provide the connection "
+#~ "parameters yourself."
+#~ msgstr "手动添加摄像头需要您自己提供连接参数。"
+
+#~ msgid "You can add a camera by clicking the \"Add\" button below."
+#~ msgstr "您可以通过单击下面的“添加”按钮添加摄像头。"
+
+#~ msgid "An error occurred during communication with the camera."
+#~ msgstr "与摄像头通信时发生错误。"
+
+#~ msgid "The camera doesn't support the retrieval of snapshots."
+#~ msgstr "摄像头不支持快照检索。"
+
+#~ msgctxt "Go to view a camera"
+#~ msgid "View"
+#~ msgstr "观看"
 
 #~ msgid "net.meijn.onvifviewer"
 #~ msgstr "net.meijn.onvifviewer"

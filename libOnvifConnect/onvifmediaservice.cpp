@@ -68,6 +68,7 @@ OnvifMediaService::OnvifMediaService(const QString& endpointAddress, OnvifDevice
 {
     Q_D(OnvifMediaService);
     d->soapService.setEndPoint(endpointAddress);
+    d->device->d_ptr->applyRequestTimeout(d->soapService.clientInterface());
 
     connect(&d->soapService, &MediaBindingService::getServiceCapabilitiesDone,
     [d](const OnvifSoapMedia::TRT__GetServiceCapabilitiesResponse & parameters) {

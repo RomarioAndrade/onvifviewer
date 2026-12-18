@@ -25,8 +25,8 @@ class QProcess;
 
 // Records an ONVIF RTSP stream to a file by driving an `ffmpeg` subprocess in
 // stream-copy mode (no re-encode): it captures exactly what the camera sends,
-// video and audio, independent of what the live preview is doing. This is the
-// ONVIF path only; Sofia cameras have their own (video-only) local pipeline.
+// video and audio, independent of what the live preview is doing. Only ONVIF
+// (and manual-URL) cameras are recorded for now, not Sofia ones.
 class OnvifRecorder : public QObject
 {
     Q_OBJECT
@@ -47,6 +47,10 @@ public:
     bool start(const QUrl& streamUri, const QString& folder, const QString& baseName,
                int segmentSeconds = 0);
     void stop();
+
+    // The camera part of the file names: `name` made filesystem-safe. Files
+    // are named <fileBaseName>_<yyyyMMdd-HHmmss>[_<NNN>].mkv.
+    static QString fileBaseName(const QString& name);
 
 signals:
     void isRecordingChanged(bool isRecording);

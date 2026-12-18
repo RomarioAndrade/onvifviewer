@@ -16,7 +16,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: onvifviewer\n"
-"Report-Msgid-Bugs-To: https://gitlab.com/caspermeijn/onvifviewer/issues\n"
+"Report-Msgid-Bugs-To: https://github.com/RomarioAndrade/onvifviewer/issues\n"
 "PO-Revision-Date: 2020-07-25 07:41+0000\n"
 "Last-Translator: Miklós Márton <martonmiklosqdev@gmail.com>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/onvifviewer/"
@@ -28,214 +28,901 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 4.2-dev\n"
 
-#: main.cpp:54
+#: main.cpp:97
 msgid "ONVIFViewer"
 msgstr "ONVIFViewer"
 
-#: main.cpp:55 main.cpp:70
+#: main.cpp:98 main.cpp:121
 msgid "View and control network cameras using the ONVIF protocol"
 msgstr ""
 
-#: main.cpp:60 rc.cpp:1
+#: main.cpp:101
+msgid ""
+"This is a fork of ONVIFViewer, ported to Qt 6 / KDE Frameworks 6 and "
+"extended with camera discovery, PTZ control, recording and support for "
+"cameras that don't fully comply with the ONVIF specification. All credit for "
+"the original application goes to Casper Meijn (https://gitlab.com/"
+"caspermeijn/onvifviewer)."
+msgstr ""
+"Ez az ONVIFViewer egy forkja, amelyet Qt 6 / KDE Frameworks 6 alá portoltak, "
+"és kamerafelderítéssel, PTZ-vezérléssel, felvétellel, valamint az ONVIF-"
+"specifikációt nem teljesen követő kamerák támogatásával bővítettek. Az "
+"eredeti alkalmazás minden érdeme Casper Meijné (https://gitlab.com/"
+"caspermeijn/onvifviewer)."
+
+#: main.cpp:108 rc.cpp:1
 msgctxt "NAME OF TRANSLATORS"
 msgid "Your names"
 msgstr "Miklós Márton"
 
-#: main.cpp:61 rc.cpp:2
+#: main.cpp:109 rc.cpp:2
 msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "martonmiklosqdev@gmail.com"
 
-#: main.cpp:66
-msgid "Main developer"
-msgstr "Fő fejlesztő"
+#: main.cpp:114
+msgid "Maintainer (Qt 6 / KF6 port)"
+msgstr "Karbantartó (Qt 6 / KF6 port)"
 
-#: AddDemoCamera.qml:23
-msgid "Add demo camera"
-msgstr "Demo kamera hozzáadása"
+#: main.cpp:116
+msgid "Original author"
+msgstr "Eredeti szerző"
 
-#: DeviceSettingsPage.qml:29
-msgid "New manual device"
+#: AddCameraSheet.qml:35
+msgid "Discovered cameras"
+msgstr "Felfedezett kamerák"
+
+#: AddCameraSheet.qml:36
+msgid "Demonstration cameras"
+msgstr "Bemutató kamerák"
+
+#: AddCameraSheet.qml:37
+msgid "Add a camera"
+msgstr "Kamera hozzáadása"
+
+#: AddCameraSheet.qml:99
+msgid "Back"
+msgstr "Vissza"
+
+#: AddCameraSheet.qml:113
+msgid "Automatically discover camera"
+msgstr "Kamera automatikus felderítése"
+
+#: AddCameraSheet.qml:114
+msgid "Automatically find a camera in your network."
 msgstr ""
 
-#: DeviceSettingsPage.qml:29
-msgid "Device settings"
+#: AddCameraSheet.qml:119
+msgid "Manually add camera"
 msgstr ""
 
-#: DeviceSettingsPage.qml:58
-msgid "Connection settings"
+#: AddCameraSheet.qml:120
+msgid "Provide the connection parameters (hostname or stream URL) yourself."
+msgstr ""
+"Adja meg saját maga a kapcsolódási paramétereket (gépnév vagy stream URL)."
+
+#: AddCameraSheet.qml:125
+msgid "Add Sofia / XMEye camera"
+msgstr "Sofia / XMEye kamera hozzáadása"
+
+#: AddCameraSheet.qml:126
+msgid ""
+"Native protocol for XiongMai cameras without working ONVIF (port 34567)."
+msgstr ""
+"Natív protokoll a működő ONVIF nélküli XiongMai kamerákhoz (34567-es port)."
+
+#: AddCameraSheet.qml:131
+msgid "Add demonstration camera"
 msgstr ""
 
-#: DeviceSettingsPage.qml:61
-msgid "Camera name:"
+#: AddCameraSheet.qml:132
+msgid ""
+"A demonstration camera shows you some of the capabilities, without owning a "
+"camera."
+msgstr ""
+"A bemutató kamera megmutatja a képességek egy részét, saját kamera nélkül is."
+
+#: AddCameraSheet.qml:146
+msgid "Searching for cameras…"
+msgstr "Kamerák keresése…"
+
+#: AddCameraSheet.qml:147
+msgid "Looking for ONVIF and Sofia/XMEye cameras on your local network."
+msgstr "ONVIF és Sofia/XMEye kamerák keresése a helyi hálózaton."
+
+#: AddCameraSheet.qml:156
+msgid "Click on a discovered camera to add it:"
 msgstr ""
 
-#: DeviceSettingsPage.qml:62
-msgid "e.g. Backyard"
-msgstr ""
+#: CameraGridView.qml:67
+msgid "Cannot reach the camera. Reconnecting…"
+msgstr "A kamera nem érhető el. Újracsatlakozás…"
 
-#: DeviceSettingsPage.qml:70
-msgid "Hostname:"
-msgstr ""
+#: CameraGridView.qml:68 CameraSingleView.qml:263
+msgid "Cannot reach the camera"
+msgstr "A kamera nem érhető el"
 
-#: DeviceSettingsPage.qml:71
-msgid "e.g. ipcam.local or 192.168.0.12"
-msgstr ""
-
-#: DeviceSettingsPage.qml:79
-msgid "Username:"
-msgstr ""
-
-#: DeviceSettingsPage.qml:87
-msgid "Password:"
-msgstr ""
-
-#: DeviceSettingsPage.qml:97
-msgid "Camera properties"
-msgstr ""
-
-#: DeviceSettingsPage.qml:100
-msgid "Enable camera movement fix"
-msgstr ""
-
-#: DeviceSettingsPage.qml:109
-msgid "Remove camera"
-msgstr ""
-
-#: DeviceViewerPage.qml:26 OverviewPage.qml:146
+#: CameraGridView.qml:86 CameraSingleView.qml:90 DeviceSettingsSheet.qml:74
+#: MainPage.qml:92
 msgid "Camera %1"
 msgstr ""
 
-#: DeviceViewerPage.qml:29
-msgctxt "opens pan/tilt/zoom overlay"
-msgid "Move"
-msgstr ""
+#: CameraInfoDialog.qml:33 CameraSingleView.qml:200
+msgid "Camera information"
+msgstr "Kamerainformációk"
 
-#: DeviceViewerPage.qml:37
-msgctxt "opens device information overlay"
-msgid "Device information"
-msgstr ""
+#: CameraInfoDialog.qml:50
+msgid "Manufacturer"
+msgstr "Gyártó"
 
-#: DeviceViewerPage.qml:88
-msgid "Saving current position as home"
-msgstr ""
+#: CameraInfoDialog.qml:52
+msgid "Model"
+msgstr "Modell"
 
-#: DeviceViewerPage.qml:143
-msgid "Device information"
-msgstr ""
+#: CameraInfoDialog.qml:54
+msgid "Firmware version"
+msgstr "Firmware-verzió"
 
-#: DeviceViewerPage.qml:149
-msgid "Manufacturer:"
-msgstr ""
+#: CameraInfoDialog.qml:56
+msgid "Serial number"
+msgstr "Sorozatszám"
 
-#: DeviceViewerPage.qml:156
-msgid "Model:"
-msgstr ""
+#: CameraInfoDialog.qml:57
+msgid "Hardware ID"
+msgstr "Hardverazonosító"
 
-#: DeviceViewerPage.qml:163
-msgid "Firmware version:"
-msgstr ""
+#: CameraInfoDialog.qml:58
+msgid "Firmware build date"
+msgstr "Firmware fordítási dátuma"
 
-#: DeviceViewerPage.qml:170
-msgid "Serial number:"
-msgstr ""
+#: CameraInfoDialog.qml:59
+msgid "Hardware"
+msgstr "Hardver"
 
-#: DeviceViewerPage.qml:177
-msgid "Hardware identifier:"
-msgstr ""
+#: CameraInfoDialog.qml:60
+msgid "Hardware version"
+msgstr "Hardververzió"
 
-#: DeviceViewerPage.qml:197
+#: CameraInfoDialog.qml:61
+msgid "Running time"
+msgstr "Üzemidő"
+
+#: CameraInfoDialog.qml:62
+msgid "Video inputs"
+msgstr "Videóbemenetek"
+
+#: CameraInfoDialog.qml:63
+msgid "Extra streams"
+msgstr "További streamek"
+
+#: CameraInfoDialog.qml:64
+msgid "Digital channels"
+msgstr "Digitális csatornák"
+
+#: CameraInfoDialog.qml:65
+msgid "Video outputs"
+msgstr "Videókimenetek"
+
+#: CameraInfoDialog.qml:66
+msgid "Audio inputs"
+msgstr "Hangbemenetek"
+
+#: CameraInfoDialog.qml:67
+msgid "Two-way audio inputs"
+msgstr "Kétirányú hang bemenetek"
+
+#: CameraInfoDialog.qml:68
+msgid "Two-way audio outputs"
+msgstr "Kétirányú hang kimenetek"
+
+#: CameraInfoDialog.qml:69
+msgid "Alarm inputs"
+msgstr "Riasztási bemenetek"
+
+#: CameraInfoDialog.qml:70
+msgid "Alarm outputs"
+msgstr "Riasztási kimenetek"
+
+#: CameraInfoDialog.qml:71
+msgid "Encryption version"
+msgstr "Titkosítási verzió"
+
+#: CameraInfoDialog.qml:72
+msgid "Last firmware update"
+msgstr "Utolsó firmware-frissítés"
+
+#: CameraInfoDialog.qml:82
+msgctxt "running time: days, hours, minutes"
+msgid "%1 d %2 h %3 min"
+msgstr "%1 n %2 ó %3 p"
+
+#: CameraInfoDialog.qml:97
+msgid "Copy"
+msgstr "Másolás"
+
+#: CameraInfoDialog.qml:104
+msgid "Camera information copied to the clipboard."
+msgstr "A kamerainformációk a vágólapra másolva."
+
+#: CameraInfoDialog.qml:108 RecordingsPage.qml:126 SdCardPage.qml:91
+msgid "Refresh"
+msgstr "Frissítés"
+
+#: CameraInfoDialog.qml:125 DeviceSettingsSheet.qml:117
+msgid "Sofia / XMEye (native)"
+msgstr "Sofia / XMEye (natív)"
+
+#: CameraInfoDialog.qml:125 DeviceSettingsSheet.qml:116
+msgid "ONVIF"
+msgstr "ONVIF"
+
+#: CameraInfoDialog.qml:123
+msgctxt "camera name - protocol"
+msgid "%1 – %2"
+msgstr "%1 – %2"
+
+#: CameraInfoDialog.qml:151
+msgid ""
+"The camera is not connected. The information is available once it connects."
+msgstr ""
+"A kamera nincs csatlakoztatva. Az információk a csatlakozás után érhetők el."
+
+#: CameraInfoDialog.qml:153
+msgid "The camera did not answer."
+msgstr "A kamera nem válaszolt."
+
+#: CameraInfoDialog.qml:156
+msgid "Could not refresh the information: %1"
+msgstr "Nem sikerült frissíteni az információkat: %1"
+
+#: CameraInfoDialog.qml:157
+msgid "The information is not available: %1"
+msgstr "Az információk nem érhetők el: %1"
+
+#: CameraSingleView.qml:68
+msgid "Recording to %1"
+msgstr "Felvétel ide: %1"
+
+#: CameraSingleView.qml:70
+msgid "Recording saved to %1"
+msgstr "Felvétel mentve ide: %1"
+
+#: CameraSingleView.qml:74
+msgid "Recording error: %1"
+msgstr "Felvételi hiba: %1"
+
+#: CameraSingleView.qml:146
+msgctxt "recording indicator, %1 is the elapsed time (01:23)"
+msgid "REC %1"
+msgstr "REC %1"
+
+#: CameraSingleView.qml:156 RecordingPlayerPage.qml:249
+#: SdCardPlayerPage.qml:241
+msgctxt "enable preview audio"
+msgid "Unmute"
+msgstr "Hang be"
+
+#: CameraSingleView.qml:156 RecordingPlayerPage.qml:249
+#: SdCardPlayerPage.qml:241
+msgctxt "disable preview audio"
+msgid "Mute"
+msgstr "Némítás"
+
+#: CameraSingleView.qml:170
+msgid "Stop recording"
+msgstr "Felvétel leállítása"
+
+#: CameraSingleView.qml:170
+msgid "Record"
+msgstr "Felvétel"
+
+#: CameraSingleView.qml:184
+msgid "Stop recording and save the video file"
+msgstr "Felvétel leállítása és a videofájl mentése"
+
+#: CameraSingleView.qml:185
+msgid "Record the video of this camera to a file in %1"
+msgstr "A kamera videójának rögzítése fájlba ide: %1"
+
+#: CameraSingleView.qml:191
+#, fuzzy
+msgid "Recordings of this camera"
+msgstr "Felvétel (összes kamera)"
+
+#: CameraSingleView.qml:209
+msgid "Settings"
+msgstr "Beállítások"
+
+#: CameraSingleView.qml:218
+msgctxt "leave fullscreen"
+msgid "Exit fullscreen"
+msgstr "Kilépés a teljes képernyőből"
+
+#: CameraSingleView.qml:218
+msgctxt "enter fullscreen"
+msgid "Fullscreen"
+msgstr "Teljes képernyő"
+
+#: CameraSingleView.qml:237
 msgid ""
 "This camera is currently only opened as a preview. This means that the "
 "device is not loaded the next time you open this application. If you want to "
 "save this device, then you need to click the Save button."
 msgstr ""
 
-#: DeviceViewerPage.qml:222
-msgid ""
-"An error occurred during communication with the camera.\n"
-"\n"
-"Technical details: %1\n"
+#: CameraSingleView.qml:266
+msgid "Trying again automatically. Technical details: %1"
+msgstr "Automatikus újrapróbálkozás. Műszaki részletek: %1"
+
+#: CameraSingleView.qml:267
+msgid "Technical details: %1"
+msgstr "Műszaki részletek: %1"
+
+#: CameraSingleView.qml:269
+msgctxt "retry connecting to the camera"
+msgid "Reconnect"
+msgstr "Újracsatlakozás"
+
+#: CameraSingleView.qml:280 DeviceSettingsSheet.qml:305
+msgid "Create diagnostic report…"
+msgstr "Diagnosztikai jelentés készítése…"
+
+#: CameraSingleView.qml:331
+msgid "Saving current position as home"
 msgstr ""
 
-#: DiscoverCamera.qml:25
-msgid "Discover camera"
+#: CameraStatusBadge.qml:38
+msgctxt "camera stream status"
+msgid "Live"
+msgstr "Élő"
+
+#: CameraStatusBadge.qml:39
+msgctxt "camera stream status"
+msgid "Error"
+msgstr "Hiba"
+
+#: CameraStatusBadge.qml:40
+msgctxt "camera stream status"
+msgid "Reconnecting…"
+msgstr "Újracsatlakozás…"
+
+#: CameraStatusBadge.qml:41
+msgctxt "camera stream status"
+msgid "Connecting…"
+msgstr "Kapcsolódás…"
+
+#: DeviceSettingsSheet.qml:34
+msgid "New camera"
+msgstr "Új kamera"
+
+#: DeviceSettingsSheet.qml:34 MainPage.qml:127
+msgid "Camera settings"
+msgstr "Kamerabeállítások"
+
+#: DeviceSettingsSheet.qml:65
+msgid "Choose recording folder"
+msgstr "Felvételi mappa kiválasztása"
+
+#: DeviceSettingsSheet.qml:72
+msgid "Remove camera?"
+msgstr "Eltávolítja a kamerát?"
+
+#: DeviceSettingsSheet.qml:73
+msgid "\"%1\" will be removed from the list."
+msgstr "„%1” el lesz távolítva a listából."
+
+#: DeviceSettingsSheet.qml:95
+msgid "Connection settings"
 msgstr ""
 
-#: DiscoverCamera.qml:33
-msgid "No camera discovered in the local network."
+#: DeviceSettingsSheet.qml:98
+msgid "Camera name:"
 msgstr ""
 
-#: DiscoverCamera.qml:41
-msgid "Click on a discovered camera to add it:"
+#: DeviceSettingsSheet.qml:101
+msgid "e.g. Backyard"
 msgstr ""
 
-#: OnvifCameraViewer.qml:30
+#: DeviceSettingsSheet.qml:110
+msgid "Protocol:"
+msgstr "Protokoll:"
+
+#: DeviceSettingsSheet.qml:136
+msgid "IP address:"
+msgstr "IP-cím:"
+
+#: DeviceSettingsSheet.qml:136
+msgid "Hostname:"
+msgstr ""
+
+#: DeviceSettingsSheet.qml:139
+msgid "e.g. 192.168.0.12 (port 34567)"
+msgstr "pl. 192.168.0.12 (34567-es port)"
+
+#: DeviceSettingsSheet.qml:140
+msgid "e.g. ipcam.local or 192.168.0.12"
+msgstr ""
+
+#: DeviceSettingsSheet.qml:148
+msgid "Manual stream URL:"
+msgstr "Kézi stream URL:"
+
+#: DeviceSettingsSheet.qml:152
+msgid "e.g. rtsp://192.168.0.12:554/stream"
+msgstr "pl. rtsp://192.168.0.12:554/stream"
+
+#: DeviceSettingsSheet.qml:160
+msgid "Username:"
+msgstr ""
+
+#: DeviceSettingsSheet.qml:170
+msgid "Password:"
+msgstr ""
+
+#: DeviceSettingsSheet.qml:182
+msgid "Stream transport:"
+msgstr "Stream átvitel:"
+
+#: DeviceSettingsSheet.qml:192
+msgid "Automatic (camera default)"
+msgstr "Automatikus (kamera alapértelmezése)"
+
+#: DeviceSettingsSheet.qml:193
+msgid "UDP (RTP unicast)"
+msgstr "UDP (RTP unicast)"
+
+#: DeviceSettingsSheet.qml:194
+msgid "TCP (RTSP)"
+msgstr "TCP (RTSP)"
+
+#: DeviceSettingsSheet.qml:195
+msgid "RTSP over HTTP"
+msgstr "RTSP HTTP-n keresztül"
+
+#: DeviceSettingsSheet.qml:212
+msgid "Video profile:"
+msgstr "Videóprofil:"
+
+#: DeviceSettingsSheet.qml:220
+msgid "Main stream (high quality)"
+msgstr "Fő stream (jó minőség)"
+
+#: DeviceSettingsSheet.qml:221
+msgid "Substream (fast, lower quality)"
+msgstr "Al-stream (gyors, gyengébb minőség)"
+
+#: DeviceSettingsSheet.qml:224 OnvifCameraViewer.qml:99
 msgid "Loading…"
 msgstr ""
 
-#: OverviewPage.qml:25
-msgid "Overview"
+#: DeviceSettingsSheet.qml:247
+msgid "Recording (all cameras)"
+msgstr "Felvétel (összes kamera)"
+
+#: DeviceSettingsSheet.qml:251
+msgid "Save folder:"
+msgstr "Mentési mappa:"
+
+#: DeviceSettingsSheet.qml:261
+msgid "Browse…"
+msgstr "Tallózás…"
+
+#: DeviceSettingsSheet.qml:267
+msgid "Split every:"
+msgstr "Darabolás:"
+
+#: DeviceSettingsSheet.qml:277
+msgid "Don't split"
+msgstr "Nincs darabolás"
+
+#: DeviceSettingsSheet.qml:277
+msgid "%1 min"
+msgstr "%1 perc"
+
+#: DeviceSettingsSheet.qml:281
+msgid "Record substream:"
+msgstr "Al-stream rögzítése:"
+
+#: DeviceSettingsSheet.qml:285
+msgid "Smaller files (lower resolution)"
+msgstr "Kisebb fájlok (kisebb felbontás)"
+
+#: DeviceSettingsSheet.qml:289
+msgid "Camera properties"
 msgstr ""
 
-#: OverviewPage.qml:30
-msgctxt "adds a new camera"
-msgid "Add"
+#: DeviceSettingsSheet.qml:293
+msgid "Enable camera movement fix"
 msgstr ""
 
-#: OverviewPage.qml:37
-msgctxt "opens the \"About\" menu"
+#: DeviceSettingsSheet.qml:317
+msgid "Remove camera"
+msgstr ""
+
+#: DiagnosticReportPage.qml:36
+msgid "Diagnostic report"
+msgstr "Diagnosztikai jelentés"
+
+#: DiagnosticReportPage.qml:44
+msgid "Save diagnostic report"
+msgstr "Diagnosztikai jelentés mentése"
+
+#: DiagnosticReportPage.qml:46
+msgid "JSON files (*.json)"
+msgstr "JSON-fájlok (*.json)"
+
+#: DiagnosticReportPage.qml:53
+msgid "Report saved to %1"
+msgstr "Jelentés mentve ide: %1"
+
+#: DiagnosticReportPage.qml:56
+msgid "The report could not be saved."
+msgstr "A jelentést nem sikerült menteni."
+
+#: DiagnosticReportPage.qml:78
+msgid "Help improve support for this camera"
+msgstr "Segítsen javítani a kamera támogatását"
+
+#: DiagnosticReportPage.qml:83
+msgid ""
+"This test sends a series of read-only ONVIF requests to the camera \"%1\" "
+"and records how it answers. The report helps add support for cameras that "
+"don't fully follow the ONVIF standard and fix bugs. The test does not change "
+"any camera setting."
+msgstr ""
+"Ez a teszt csak olvasó ONVIF-kérések sorozatát küldi a(z) „%1” kamerának, és "
+"rögzíti a válaszait. A jelentés segít támogatást adni az ONVIF-szabványt nem "
+"teljesen követő kamerákhoz és javítani a hibákat. A teszt semmilyen "
+"kamerabeállítást nem módosít."
+
+#: DiagnosticReportPage.qml:89
+msgid "What the report contains"
+msgstr "Mit tartalmaz a jelentés"
+
+#: DiagnosticReportPage.qml:92
+msgid "Manufacturer, model and firmware version"
+msgstr "Gyártó, modell és firmware-verzió"
+
+#: DiagnosticReportPage.qml:93
+msgid "The services, video profiles and stream addresses the camera offers"
+msgstr "A kamera által kínált szolgáltatások, videóprofilok és stream-címek"
+
+#: DiagnosticReportPage.qml:94
+msgid "The camera's raw replies and any errors"
+msgstr "A kamera nyers válaszai és az esetleges hibák"
+
+#: DiagnosticReportPage.qml:95
+msgid "The application version and operating system"
+msgstr "Az alkalmazás verziója és az operációs rendszer"
+
+#: DiagnosticReportPage.qml:101
+msgid "What is removed from it"
+msgstr "Mi kerül eltávolításra"
+
+#: DiagnosticReportPage.qml:104
+msgid "Username and password, also when they appear inside stream addresses"
+msgstr "Felhasználónév és jelszó, a stream-címekben is"
+
+#: DiagnosticReportPage.qml:105
+msgid "Serial number, MAC addresses and unique identifiers"
+msgstr "Sorozatszám, MAC-címek és egyedi azonosítók"
+
+#: DiagnosticReportPage.qml:106
+msgid "IP addresses and the camera's host name"
+msgstr "IP-címek és a kamera gépneve"
+
+#: DiagnosticReportPage.qml:114
+msgid ""
+"Nothing is sent automatically. When the test finishes you can read the whole "
+"report and decide whether to save or share it."
+msgstr ""
+"Semmi sem kerül automatikusan elküldésre. A teszt végén elolvashatja a "
+"teljes jelentést, és eldöntheti, hogy menti vagy megosztja-e."
+
+#: DiagnosticReportPage.qml:117
+msgid "Run test"
+msgstr "Teszt futtatása"
+
+#: DiagnosticReportPage.qml:135
+msgid "Testing: %1"
+msgstr "Tesztelés: %1"
+
+#: DiagnosticReportPage.qml:141
+msgid "%1 request done"
+msgid_plural "%1 requests done"
+msgstr[0] "%1 kérés kész"
+msgstr[1] "%1 kérés kész"
+
+#: DiagnosticReportPage.qml:147 SdCardPage.qml:178
+msgid "Cancel"
+msgstr "Mégse"
+
+#: DiagnosticReportPage.qml:171
+msgid "Unknown camera"
+msgstr "Ismeretlen kamera"
+
+#: DiagnosticReportPage.qml:178
+msgid "Firmware: %1"
+msgstr "Firmware: %1"
+
+#: DiagnosticReportPage.qml:183
+msgid "%1 requests succeeded, %2 failed"
+msgstr "%1 kérés sikeres, %2 sikertelen"
+
+#: DiagnosticReportPage.qml:191
+msgid "Findings"
+msgstr "Megállapítások"
+
+#: DiagnosticReportPage.qml:217
+msgid "Full report"
+msgstr "Teljes jelentés"
+
+#: DiagnosticReportPage.qml:220
+msgid ""
+"This is exactly what would be shared. Check it before sending it to anyone."
+msgstr ""
+"Pontosan ez kerülne megosztásra. Ellenőrizze, mielőtt bárkinek elküldi."
+
+#: DiagnosticReportPage.qml:239
+msgid "Save to file…"
+msgstr "Mentés fájlba…"
+
+#: DiagnosticReportPage.qml:247
+msgid "Copy to clipboard"
+msgstr "Másolás a vágólapra"
+
+#: DiagnosticReportPage.qml:254
+msgid "Report copied to the clipboard."
+msgstr "Jelentés a vágólapra másolva."
+
+#: DiagnosticReportPage.qml:262
+msgid "Run again"
+msgstr "Futtatás újra"
+
+#: MainPage.qml:54
+msgid "Cameras"
+msgstr "Kamerák"
+
+#: MainPage.qml:64 RecordingsPage.qml:150
+msgid "All cameras"
+msgstr "Összes kamera"
+
+#: MainPage.qml:115 RecordingsPage.qml:32
+#, fuzzy
+msgid "Recordings"
+msgstr "Felvétel"
+
+#: MainPage.qml:121
+msgid "Add camera"
+msgstr "Kamera hozzáadása"
+
+#: MainPage.qml:134
 msgid "About"
+msgstr "Névjegy"
+
+#: MainPage.qml:154
+msgid "No cameras yet"
+msgstr "Még nincsenek kamerák"
+
+#: MainPage.qml:155
+msgid "Add a network camera to start viewing and controlling it."
+msgstr "Adjon hozzá egy hálózati kamerát a megtekintéshez és vezérléshez."
+
+#: MainPage.qml:157
+msgctxt "adds a new camera"
+msgid "Add camera"
+msgstr "Kamera hozzáadása"
+
+#: OnvifCameraViewer.qml:98 OnvifCameraViewer.qml:123
+msgid "Connection lost. Reconnecting…"
+msgstr "Megszakadt a kapcsolat. Újracsatlakozás…"
+
+#: OnvifCameraViewer.qml:99
+msgid "Snapshot unavailable"
+msgstr "Pillanatkép nem érhető el"
+
+#: RecordingPlayerPage.qml:84
+#, fuzzy
+msgid "Recording"
+msgstr "Felvétel"
+
+#: RecordingPlayerPage.qml:90 RecordingsPage.qml:204
+msgid "Open with the default player"
 msgstr ""
 
-#: OverviewPage.qml:57
-msgid "Automaticly discover camera"
+#: RecordingPlayerPage.qml:99 RecordingsPage.qml:209
+msgid "Move to trash"
 msgstr ""
 
-#: OverviewPage.qml:66
-msgid "Automatically find a camera in your network."
+#: RecordingPlayerPage.qml:107 RecordingsPage.qml:184
+msgid "Move to trash?"
 msgstr ""
 
-#: OverviewPage.qml:75
-msgid "Add demonstration camera"
+#: RecordingPlayerPage.qml:108 RecordingsPage.qml:185
+#, fuzzy
+msgid "The recording \"%1\" will be moved to the trash."
+msgstr "„%1” el lesz távolítva a listából."
+
+#: RecordingPlayerPage.qml:163 RecordingsPage.qml:175
+#, fuzzy
+msgid "The recording could not be moved to the trash."
+msgstr "A jelentést nem sikerült menteni."
+
+#: RecordingPlayerPage.qml:171
+msgid "This recording cannot be played: %1"
 msgstr ""
 
-#: OverviewPage.qml:83
+#: RecordingPlayerPage.qml:199
+#, fuzzy
+msgid "Previous recording"
+msgstr "Felvétel leállítása"
+
+#: RecordingPlayerPage.qml:209 SdCardPlayerPage.qml:195
+msgid "Pause"
+msgstr ""
+
+#: RecordingPlayerPage.qml:209 RecordingsPage.qml:199 SdCardPage.qml:192
+#: SdCardPlayerPage.qml:195
+msgid "Play"
+msgstr ""
+
+#: RecordingPlayerPage.qml:217
+#, fuzzy
+msgid "Next recording"
+msgstr "Felvétel leállítása"
+
+#: RecordingsPage.qml:69
+msgctxt "recording start time, then its segment number"
+msgid "%1 (part %2)"
+msgstr ""
+
+#: RecordingsPage.qml:114 SdCardPage.qml:76 SdCardPlayerPage.qml:72
+msgid "SD card"
+msgstr ""
+
+#: RecordingsPage.qml:115
+msgid "Recordings stored on the camera's SD card"
+msgstr ""
+
+#: RecordingsPage.qml:121
+#, fuzzy
+msgid "Open folder"
+msgstr "Mentési mappa:"
+
+#: RecordingsPage.qml:141 SdCardPage.qml:107
+#, fuzzy
+msgid "Camera:"
+msgstr "Kamerák"
+
+#: RecordingsPage.qml:164
+#, fuzzy
+msgid "1 recording"
+msgid_plural "%1 recordings"
+msgstr[0] "Felvétel leállítása"
+msgstr[1] "Felvétel leállítása"
+
+#: RecordingsPage.qml:230
+msgid "No recordings of this camera yet"
+msgstr ""
+
+#: RecordingsPage.qml:231
+#, fuzzy
+msgid "No recordings yet"
+msgstr "Felvétel leállítása"
+
+#: RecordingsPage.qml:232
+msgid "Videos recorded with the Record button are saved in %1."
+msgstr ""
+
+#: RecordingsPage.qml:292 SdCardPage.qml:271
+#, fuzzy
+msgctxt "a recording still being written"
+msgid "Recording"
+msgstr "Felvétel"
+
+#: RecordingsPage.qml:308
+msgctxt "camera name · file size"
+msgid "%1 · %2"
+msgstr ""
+
+#: SdCardPage.qml:120
+msgid "Previous day"
+msgstr ""
+
+#: SdCardPage.qml:135
+msgid "Next day"
+msgstr ""
+
+#: SdCardPage.qml:144
+msgid "Newest day"
+msgstr ""
+
+#: SdCardPage.qml:158
+msgid "Could not list the recordings on the SD card: %1"
+msgstr ""
+
+#: SdCardPage.qml:170
+msgid "Downloading %2 (%3%), 1 more waiting"
+msgid_plural "Downloading %2 (%3%), %1 more waiting"
+msgstr[0] ""
+msgstr[1] ""
+
+#: SdCardPage.qml:173 SdCardPlayerPage.qml:124
+msgid "Downloading %1 (%2%)"
+msgstr ""
+
+#: SdCardPage.qml:175
+msgid "Download failed: %1"
+msgstr ""
+
+#: SdCardPage.qml:197 SdCardPage.qml:283
+#, fuzzy
+msgid "Download to the recording folder"
+msgstr "Felvételi mappa kiválasztása"
+
+#: SdCardPage.qml:222
+msgid "No camera with an SD card is connected"
+msgstr ""
+
+#: SdCardPage.qml:223
+msgid "No recordings on this day"
+msgstr ""
+
+#: SdCardPage.qml:224
+msgid "The SD card has no recordings"
+msgstr ""
+
+#: SdCardPage.qml:226
 msgid ""
-"These demonstration cameras show you some on the capabilities, without "
-"owning a camera."
+"Cameras that support ONVIF Profile G (recording search and playback) show "
+"their SD card here once connected."
 msgstr ""
 
-#: OverviewPage.qml:91
-msgid "Manually add camera"
+#: SdCardPage.qml:264
+#, fuzzy
+msgctxt "start time – end time"
+msgid "%1 – %2"
+msgstr "%1 – %2"
+
+#: SdCardPage.qml:273
+msgctxt "duration · video source"
+msgid "%1 · %2"
 msgstr ""
 
-#: OverviewPage.qml:101
-msgid ""
-"Manually adding a camera means that you need to provide the connection "
-"parameters yourself."
+#: SdCardPage.qml:283
+msgid "Downloading"
 msgstr ""
 
-#: OverviewPage.qml:121
-msgid "You can add a camera by clicking the \"Add\" button below."
+#: SdCardPlayerPage.qml:58
+#, fuzzy
+msgid "The camera is not connected."
+msgstr "A kamera nem válaszolt."
+
+#: SdCardPlayerPage.qml:87
+msgid "Download this hour"
 msgstr ""
 
-#: OverviewPage.qml:168
-msgid "An error occurred during communication with the camera."
+#: SdCardPlayerPage.qml:114 SdCardPlayerPage.qml:115
+#, fuzzy
+msgid "The recording cannot be played: %1"
+msgstr "A jelentést nem sikerült menteni."
+
+#: SdCardPlayerPage.qml:126
+#, fuzzy
+msgid "Saved to %1"
+msgstr "Jelentés mentve ide: %1"
+
+#: SdCardPlayerPage.qml:169
+#, fuzzy
+msgid "End of the recording"
+msgstr "Felvétel leállítása"
+
+#: SdCardPlayerPage.qml:186
+msgid "Back 30 seconds"
 msgstr ""
 
-#: OverviewPage.qml:176
-msgid "The camera doesn't support the retrieval of snapshots."
-msgstr ""
-
-#: OverviewPage.qml:199
-msgctxt "Go to view a camera"
-msgid "View"
-msgstr ""
-
-#: OverviewPage.qml:208
-msgctxt "Go to settings of a camera"
-msgid "Settings"
+#: SdCardPlayerPage.qml:208
+msgid "Forward 30 seconds"
 msgstr ""
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:11
@@ -393,3 +1080,10 @@ msgstr ""
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:129
 msgid "Improved build system"
 msgstr ""
+
+#~ msgctxt "recording indicator"
+#~ msgid "● REC"
+#~ msgstr "● REC"
+
+#~ msgid "Main developer"
+#~ msgstr "Fő fejlesztő"

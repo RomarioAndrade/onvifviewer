@@ -62,7 +62,7 @@ QString OnvifRecorder::errorString() const
     return m_errorString;
 }
 
-static QString sanitizeBaseName(const QString& name)
+QString OnvifRecorder::fileBaseName(const QString& name)
 {
     QString base = name.trimmed();
     if (base.isEmpty()) {
@@ -104,16 +104,21 @@ bool OnvifRecorder::start(const QUrl& streamUri, const QString& folder, const QS
     }
 
     const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
-    const QString base = sanitizeBaseName(baseName);
+    const QString base = fileBaseName(baseName);
 
     // Read the RTSP feed over TCP and copy every stream through untouched, so
     // any camera codec (H.264/H.265 video, AAC/G.711 audio) is captured without
     // re-encoding. Matroska stays playable even if the process is interrupted.
     QStringList args = QStringList()
-        << QStringLiteral("-loglevel") << QStringLiteral("error")
-        << QStringLiteral("-rtsp_transport") << QStringLiteral("tcp")
-        << QStringLiteral("-i") << streamUri.toString(QUrl::FullyEncoded)
-        << QStringLiteral("-c") << QStringLiteral("copy");
+        << QStringLiteral("-loglevel") << QStringLiteral("error");
+    // An input option of the RTSP demuxer only: ffmpeg refuses to open any
+    // other source with it (e.g. a manual HTTP stream URL, or Sofia's local
+    // Matroska feed).
+    if (streamUri.scheme().compare(QLatin1String("rtsp"), Qt::CaseInsensitive) == 0) {
+        args << QStringLiteral("-rtsp_transport") << QStringLiteral("tcp");
+    }
+    args << QStringLiteral("-i") << streamUri.toString(QUrl::FullyEncoded)
+         << QStringLiteral("-c") << QStringLiteral("copy");
 
     if (segmentSeconds > 0) {
         // Split into a numbered series sharing this session's timestamp prefix,

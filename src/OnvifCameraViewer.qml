@@ -37,10 +37,26 @@ Item {
     // on so clicking a grid tile still selects the camera.
     property bool interactive: false
     // Preview audio, off by default (kept muted in the grid; the single view
-    // exposes a toggle). Only the ONVIF backend carries an audio track.
+    // exposes a toggle). ONVIF RTSP and Sofia streams both carry audio.
     property bool muted: true
 
-    readonly property bool useMpv: camera && camera.deviceType === "sofia" && mpvAvailable
+    // libmpv, when built in, plays every camera: it can fetch RTSP over TCP,
+    // which Qt Multimedia's FFmpeg backend cannot be told to do (it always
+    // uses UDP, whose packet loss smears the picture into grey blocks).
+    // Without libmpv, ONVIF streams fall back to Qt Multimedia.
+    readonly property bool useMpv: !!camera && mpvAvailable
+
+    // Map the camera's "Stream transport" setting onto mpv's rtsp-transport.
+    // "Automatic" means TCP, which every ONVIF camera must support.
+    readonly property string rtspTransport: {
+        if (!camera)
+            return "tcp"
+        switch (camera.preferredVideoStreamProtocol) {
+        case "RtspUnicast": return "udp"
+        case "RtspOverHttp": return "http"
+        default: return "tcp"
+        }
+    }
     readonly property var activeStreamViewer: useMpv ? mpvStreamViewer : streamViewer
     // Pixel translation at the edge of the zoomed frame, from whichever player
     // shows the video (0 when it cannot tell).
@@ -81,6 +97,11 @@ Item {
             zoomTo(camera.zoomFactor * factor, width / 2, height / 2)
     }
 
+    // Whether moving video is on screen right now (not merely configured).
+    readonly property bool isLive: !!activeStreamViewer && activeStreamViewer.isStreamAvailable()
+    // The video was lost and is being re-opened automatically (mpv only).
+    readonly property bool reconnecting: useMpv && !!mpvStreamViewer && mpvStreamViewer.reconnecting
+
     // The stream sits at the bottom of the stack and must stay "visible" (part
     // of the scene) even before the first frame arrives. Qt6 only runs the
     // decode pipeline of a VideoOutput while its item is visible, so gating the
@@ -104,12 +125,19 @@ Item {
         id: mpvLoader
         anchors.fill: parent
         active: useMpv
-        source: "SofiaMpvViewer.qml"
+        source: "MpvStreamViewer.qml"
         onLoaded: {
             item.streamUri = Qt.binding(function() {
                 return (viewer.loadStream && viewer.camera) ? viewer.camera.streamUri : ""
             })
             item.muted = Qt.binding(function() { return viewer.muted })
+            item.rtspTransport = Qt.binding(function() { return viewer.rtspTransport })
+            item.displayRotation = Qt.binding(function() { return viewer.camera ? viewer.camera.displayRotation : 0 })
+            item.flipHorizontal = Qt.binding(function() { return viewer.camera ? viewer.camera.flipHorizontal : false })
+            item.flipVertical = Qt.binding(function() { return viewer.camera ? viewer.camera.flipVertical : false })
+            item.zoomFactor = Qt.binding(function() { return viewer.camera ? viewer.camera.zoomFactor : 1.0 })
+            item.panX = Qt.binding(function() { return viewer.camera ? viewer.camera.panX : 0.0 })
+            item.panY = Qt.binding(function() { return viewer.camera ? viewer.camera.panY : 0.0 })
         }
     }
 
@@ -136,7 +164,8 @@ Item {
     QQC2.Label {
         id: loadingLabel
         readonly property string snapshotError: (camera && camera.snapshotDownloader) ? camera.snapshotDownloader.error : ""
-        text: snapshotError ? i18n("Snapshot unavailable") : i18n("Loading…")
+        text: viewer.reconnecting ? i18n("Connection lost. Reconnecting…")
+              : snapshotError ? i18n("Snapshot unavailable") : i18n("Loading…")
         visible: !snapshotViewer.visible &&
                  !(activeStreamViewer && activeStreamViewer.isStreamAvailable())
         wrapMode: Text.Wrap
@@ -180,6 +209,25 @@ Item {
                 camera.panX = viewer.clamp(startPanX + translation.x / viewer.maxPanX, -1, 1)
             if (viewer.maxPanY > 0)
                 camera.panY = viewer.clamp(startPanY + translation.y / viewer.maxPanY, -1, 1)
+        }
+    }
+
+    // Over the last snapshot while the video is being re-opened, so a frozen
+    // picture is not mistaken for live video.
+    Rectangle {
+        visible: viewer.reconnecting && snapshotViewer.visible
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.topMargin: reconnectingLabel.font.pixelSize
+        radius: height / 2
+        color: Qt.rgba(0, 0, 0, 0.6)
+        width: reconnectingLabel.implicitWidth + reconnectingLabel.font.pixelSize * 2
+        height: reconnectingLabel.implicitHeight + reconnectingLabel.font.pixelSize
+        QQC2.Label {
+            id: reconnectingLabel
+            anchors.centerIn: parent
+            color: "white"
+            text: i18n("Connection lost. Reconnecting…")
         }
     }
 }

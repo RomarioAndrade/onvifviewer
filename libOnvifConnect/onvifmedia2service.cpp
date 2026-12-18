@@ -66,6 +66,7 @@ OnvifMedia2Service::OnvifMedia2Service(const QString& endpointAddress, const TR2
 {
     Q_D(OnvifMedia2Service);
     d->soapService.setEndPoint(endpointAddress);
+    d->device->d_ptr->applyRequestTimeout(d->soapService.clientInterface());
 
     connect(&d->soapService, &Media2BindingService::getProfilesDone,
     [d](const OnvifSoapMedia2::TR2__GetProfilesResponse & parameters) {

@@ -26,15 +26,18 @@ RowLayout {
     // Set these from the caller.
     property string errorString: ""
     property bool isLive: false
+    // The connection was lost and is being retried automatically.
+    property bool reconnecting: false
 
-    // 0 = live, 1 = connecting, 2 = error
-    readonly property int state: errorString ? 2 : (isLive ? 0 : 1)
+    // 0 = live, 1 = connecting, 2 = error, 3 = reconnecting
+    readonly property int state: reconnecting ? 3 : errorString ? 2 : (isLive ? 0 : 1)
 
     readonly property color stateColor: state === 0 ? Kirigami.Theme.positiveTextColor
                                        : state === 2 ? Kirigami.Theme.negativeTextColor
                                        : Kirigami.Theme.neutralTextColor
     readonly property string stateText: state === 0 ? i18nc("camera stream status", "Live")
                                       : state === 2 ? i18nc("camera stream status", "Error")
+                                      : state === 3 ? i18nc("camera stream status", "Reconnecting…")
                                       : i18nc("camera stream status", "Connecting…")
 
     spacing: Kirigami.Units.smallSpacing
@@ -48,7 +51,7 @@ RowLayout {
 
         // Gentle pulse while connecting, so it reads as "in progress".
         SequentialAnimation on opacity {
-            running: badge.state === 1
+            running: badge.state === 1 || badge.state === 3
             loops: Animation.Infinite
             alwaysRunToEnd: true
             NumberAnimation { from: 1.0; to: 0.3; duration: 700; easing.type: Easing.InOutQuad }

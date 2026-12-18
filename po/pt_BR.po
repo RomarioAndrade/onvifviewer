@@ -16,7 +16,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: onvifviewer\n"
-"Report-Msgid-Bugs-To: https://gitlab.com/caspermeijn/onvifviewer/issues\n"
+"Report-Msgid-Bugs-To: https://github.com/RomarioAndrade/onvifviewer/issues\n"
 "PO-Revision-Date: 2019-08-08 15:12+0000\n"
 "Last-Translator: Leandro Stanger <leandrostanger@hotmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
@@ -28,123 +28,324 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Generator: Weblate 3.8-dev\n"
 
-#: main.cpp:54
+#: main.cpp:97
 msgid "ONVIFViewer"
 msgstr "ONVIFViewer"
 
-#: main.cpp:55 main.cpp:70
+#: main.cpp:98 main.cpp:121
 msgid "View and control network cameras using the ONVIF protocol"
 msgstr "Ver e controlar câmeras de rede usando o protocolo ONVIF"
 
-#: main.cpp:60 rc.cpp:1
+#: main.cpp:101
+msgid ""
+"This is a fork of ONVIFViewer, ported to Qt 6 / KDE Frameworks 6 and "
+"extended with camera discovery, PTZ control, recording and support for "
+"cameras that don't fully comply with the ONVIF specification. All credit for "
+"the original application goes to Casper Meijn (https://gitlab.com/"
+"caspermeijn/onvifviewer)."
+msgstr ""
+"Este é um fork do ONVIFViewer, portado para Qt 6 / KDE Frameworks 6 e "
+"ampliado com descoberta de câmeras, controle PTZ, gravação e suporte a "
+"câmeras que não seguem totalmente a especificação ONVIF. Todo o crédito pelo "
+"aplicativo original é de Casper Meijn (https://gitlab.com/caspermeijn/"
+"onvifviewer)."
+
+#: main.cpp:108 rc.cpp:1
 msgctxt "NAME OF TRANSLATORS"
 msgid "Your names"
 msgstr "Leandro Stanger"
 
-#: main.cpp:61 rc.cpp:2
+#: main.cpp:109 rc.cpp:2
 msgctxt "EMAIL OF TRANSLATORS"
 msgid "Your emails"
 msgstr "leandrostanger@hotmail.com"
 
-#: main.cpp:66
-msgid "Main developer"
-msgstr "Principal desenvolvedor"
+#: main.cpp:114
+msgid "Maintainer (Qt 6 / KF6 port)"
+msgstr "Mantenedor (port para Qt 6 / KF6)"
 
-#: AddDemoCamera.qml:23
-msgid "Add demo camera"
+#: main.cpp:116
+msgid "Original author"
+msgstr "Autor original"
+
+#: AddCameraSheet.qml:35
+msgid "Discovered cameras"
+msgstr "Câmeras descobertas"
+
+#: AddCameraSheet.qml:36
+msgid "Demonstration cameras"
+msgstr "Câmeras de demonstração"
+
+#: AddCameraSheet.qml:37
+msgid "Add a camera"
+msgstr "Adicionar uma câmera"
+
+#: AddCameraSheet.qml:99
+msgid "Back"
+msgstr "Voltar"
+
+#: AddCameraSheet.qml:113
+msgid "Automatically discover camera"
+msgstr "Descobrir câmera automaticamente"
+
+#: AddCameraSheet.qml:114
+msgid "Automatically find a camera in your network."
+msgstr "Encontrar automaticamente uma câmera em sua rede."
+
+#: AddCameraSheet.qml:119
+msgid "Manually add camera"
+msgstr "Adicionar manualmente uma câmera"
+
+#: AddCameraSheet.qml:120
+msgid "Provide the connection parameters (hostname or stream URL) yourself."
+msgstr ""
+"Informe você mesmo os parâmetros de conexão (nome do host ou URL do stream)."
+
+#: AddCameraSheet.qml:125
+msgid "Add Sofia / XMEye camera"
+msgstr "Adicionar câmera Sofia / XMEye"
+
+#: AddCameraSheet.qml:126
+msgid ""
+"Native protocol for XiongMai cameras without working ONVIF (port 34567)."
+msgstr ""
+"Protocolo nativo das câmeras XiongMai sem ONVIF funcional (porta 34567)."
+
+#: AddCameraSheet.qml:131
+msgid "Add demonstration camera"
 msgstr "Adicionar câmera de demonstração"
 
-#: DeviceSettingsPage.qml:29
-msgid "New manual device"
-msgstr "Novo dispositivo manual"
+#: AddCameraSheet.qml:132
+msgid ""
+"A demonstration camera shows you some of the capabilities, without owning a "
+"camera."
+msgstr ""
+"Uma câmera de demonstração mostra alguns dos recursos do aplicativo, sem que "
+"você precise ter uma câmera."
 
-#: DeviceSettingsPage.qml:29
-msgid "Device settings"
-msgstr "Configurações do dispositivo"
+#: AddCameraSheet.qml:146
+msgid "Searching for cameras…"
+msgstr "Procurando câmeras…"
 
-#: DeviceSettingsPage.qml:58
-msgid "Connection settings"
-msgstr "Configurações de conexão"
+#: AddCameraSheet.qml:147
+msgid "Looking for ONVIF and Sofia/XMEye cameras on your local network."
+msgstr "Procurando câmeras ONVIF e Sofia/XMEye na sua rede local."
 
-#: DeviceSettingsPage.qml:61
-msgid "Camera name:"
-msgstr "Nome da câmera:"
+#: AddCameraSheet.qml:156
+msgid "Click on a discovered camera to add it:"
+msgstr "Clique em uma câmera que você descobriu para adicioná la:"
 
-#: DeviceSettingsPage.qml:62
-msgid "e.g. Backyard"
-msgstr "por exemplo. Jardim"
+#: CameraGridView.qml:67
+msgid "Cannot reach the camera. Reconnecting…"
+msgstr "Não foi possível acessar a câmera. Reconectando…"
 
-#: DeviceSettingsPage.qml:70
-msgid "Hostname:"
-msgstr "Hostname:"
+#: CameraGridView.qml:68 CameraSingleView.qml:263
+msgid "Cannot reach the camera"
+msgstr "Não foi possível acessar a câmera"
 
-#: DeviceSettingsPage.qml:71
-msgid "e.g. ipcam.local or 192.168.0.12"
-msgstr "por exemplo. ipcam.local ou 192.168.0.12"
-
-#: DeviceSettingsPage.qml:79
-msgid "Username:"
-msgstr "Nome de usuário:"
-
-#: DeviceSettingsPage.qml:87
-msgid "Password:"
-msgstr "Senha:"
-
-#: DeviceSettingsPage.qml:97
-msgid "Camera properties"
-msgstr "Propriedades da câmera"
-
-#: DeviceSettingsPage.qml:100
-msgid "Enable camera movement fix"
-msgstr "Ativar correção do movimento da câmera"
-
-#: DeviceSettingsPage.qml:109
-msgid "Remove camera"
-msgstr "Remover a câmera"
-
-#: DeviceViewerPage.qml:26 OverviewPage.qml:146
+#: CameraGridView.qml:86 CameraSingleView.qml:90 DeviceSettingsSheet.qml:74
+#: MainPage.qml:92
 msgid "Camera %1"
 msgstr "Camera %1"
 
-#: DeviceViewerPage.qml:29
-msgctxt "opens pan/tilt/zoom overlay"
-msgid "Move"
-msgstr "Mover"
+#: CameraInfoDialog.qml:33 CameraSingleView.qml:200
+msgid "Camera information"
+msgstr "Informações da câmera"
 
-#: DeviceViewerPage.qml:37
-msgctxt "opens device information overlay"
-msgid "Device information"
-msgstr "Informações do dispositivo"
+#: CameraInfoDialog.qml:50
+msgid "Manufacturer"
+msgstr "Fabricante"
 
-#: DeviceViewerPage.qml:88
-msgid "Saving current position as home"
-msgstr "Salvando a posição atual como Casa"
+#: CameraInfoDialog.qml:52
+msgid "Model"
+msgstr "Modelo"
 
-#: DeviceViewerPage.qml:143
-msgid "Device information"
-msgstr "Informações do dispositivo"
+#: CameraInfoDialog.qml:54
+msgid "Firmware version"
+msgstr "Versão do firmware"
 
-#: DeviceViewerPage.qml:149
-msgid "Manufacturer:"
-msgstr "Fabricante:"
+#: CameraInfoDialog.qml:56
+msgid "Serial number"
+msgstr "Número de série"
 
-#: DeviceViewerPage.qml:156
-msgid "Model:"
-msgstr "Modelo:"
+#: CameraInfoDialog.qml:57
+msgid "Hardware ID"
+msgstr "ID do hardware"
 
-#: DeviceViewerPage.qml:163
-msgid "Firmware version:"
-msgstr "Versão do firmware:"
+#: CameraInfoDialog.qml:58
+msgid "Firmware build date"
+msgstr "Data de compilação do firmware"
 
-#: DeviceViewerPage.qml:170
-msgid "Serial number:"
-msgstr "Número de série:"
+#: CameraInfoDialog.qml:59
+msgid "Hardware"
+msgstr "Hardware"
 
-#: DeviceViewerPage.qml:177
-msgid "Hardware identifier:"
-msgstr "Identificador de hardware:"
+#: CameraInfoDialog.qml:60
+msgid "Hardware version"
+msgstr "Versão do hardware"
 
-#: DeviceViewerPage.qml:197
+#: CameraInfoDialog.qml:61
+msgid "Running time"
+msgstr "Tempo ligada"
+
+#: CameraInfoDialog.qml:62
+msgid "Video inputs"
+msgstr "Entradas de vídeo"
+
+#: CameraInfoDialog.qml:63
+msgid "Extra streams"
+msgstr "Streams extras"
+
+#: CameraInfoDialog.qml:64
+msgid "Digital channels"
+msgstr "Canais digitais"
+
+#: CameraInfoDialog.qml:65
+msgid "Video outputs"
+msgstr "Saídas de vídeo"
+
+#: CameraInfoDialog.qml:66
+msgid "Audio inputs"
+msgstr "Entradas de áudio"
+
+#: CameraInfoDialog.qml:67
+msgid "Two-way audio inputs"
+msgstr "Entradas de áudio bidirecional"
+
+#: CameraInfoDialog.qml:68
+msgid "Two-way audio outputs"
+msgstr "Saídas de áudio bidirecional"
+
+#: CameraInfoDialog.qml:69
+msgid "Alarm inputs"
+msgstr "Entradas de alarme"
+
+#: CameraInfoDialog.qml:70
+msgid "Alarm outputs"
+msgstr "Saídas de alarme"
+
+#: CameraInfoDialog.qml:71
+msgid "Encryption version"
+msgstr "Versão da criptografia"
+
+#: CameraInfoDialog.qml:72
+msgid "Last firmware update"
+msgstr "Última atualização do firmware"
+
+#: CameraInfoDialog.qml:82
+msgctxt "running time: days, hours, minutes"
+msgid "%1 d %2 h %3 min"
+msgstr "%1 d %2 h %3 min"
+
+#: CameraInfoDialog.qml:97
+msgid "Copy"
+msgstr "Copiar"
+
+#: CameraInfoDialog.qml:104
+msgid "Camera information copied to the clipboard."
+msgstr "Informações da câmera copiadas para a área de transferência."
+
+#: CameraInfoDialog.qml:108 RecordingsPage.qml:126 SdCardPage.qml:91
+msgid "Refresh"
+msgstr "Atualizar"
+
+#: CameraInfoDialog.qml:125 DeviceSettingsSheet.qml:117
+msgid "Sofia / XMEye (native)"
+msgstr "Sofia / XMEye (nativo)"
+
+#: CameraInfoDialog.qml:125 DeviceSettingsSheet.qml:116
+msgid "ONVIF"
+msgstr "ONVIF"
+
+#: CameraInfoDialog.qml:123
+msgctxt "camera name - protocol"
+msgid "%1 – %2"
+msgstr "%1 – %2"
+
+#: CameraInfoDialog.qml:151
+msgid ""
+"The camera is not connected. The information is available once it connects."
+msgstr ""
+"A câmera não está conectada. As informações ficam disponíveis assim que ela "
+"se conectar."
+
+#: CameraInfoDialog.qml:153
+msgid "The camera did not answer."
+msgstr "A câmera não respondeu."
+
+#: CameraInfoDialog.qml:156
+msgid "Could not refresh the information: %1"
+msgstr "Não foi possível atualizar as informações: %1"
+
+#: CameraInfoDialog.qml:157
+msgid "The information is not available: %1"
+msgstr "As informações não estão disponíveis: %1"
+
+#: CameraSingleView.qml:68
+msgid "Recording to %1"
+msgstr "Gravando em %1"
+
+#: CameraSingleView.qml:70
+msgid "Recording saved to %1"
+msgstr "Gravação salva em %1"
+
+#: CameraSingleView.qml:74
+msgid "Recording error: %1"
+msgstr "Erro na gravação: %1"
+
+#: CameraSingleView.qml:146
+msgctxt "recording indicator, %1 is the elapsed time (01:23)"
+msgid "REC %1"
+msgstr "REC %1"
+
+#: CameraSingleView.qml:156 RecordingPlayerPage.qml:249
+#: SdCardPlayerPage.qml:241
+msgctxt "enable preview audio"
+msgid "Unmute"
+msgstr "Ativar som"
+
+#: CameraSingleView.qml:156 RecordingPlayerPage.qml:249
+#: SdCardPlayerPage.qml:241
+msgctxt "disable preview audio"
+msgid "Mute"
+msgstr "Silenciar"
+
+#: CameraSingleView.qml:170
+msgid "Stop recording"
+msgstr "Parar gravação"
+
+#: CameraSingleView.qml:170
+msgid "Record"
+msgstr "Gravar"
+
+#: CameraSingleView.qml:184
+msgid "Stop recording and save the video file"
+msgstr "Parar a gravação e salvar o arquivo de vídeo"
+
+#: CameraSingleView.qml:185
+msgid "Record the video of this camera to a file in %1"
+msgstr "Gravar o vídeo desta câmera em um arquivo em %1"
+
+#: CameraSingleView.qml:191
+#, fuzzy
+msgid "Recordings of this camera"
+msgstr "Gravação (todas as câmeras)"
+
+#: CameraSingleView.qml:209
+msgid "Settings"
+msgstr "Configurações"
+
+#: CameraSingleView.qml:218
+msgctxt "leave fullscreen"
+msgid "Exit fullscreen"
+msgstr "Sair da tela cheia"
+
+#: CameraSingleView.qml:218
+msgctxt "enter fullscreen"
+msgid "Fullscreen"
+msgstr "Tela cheia"
+
+#: CameraSingleView.qml:237
 msgid ""
 "This camera is currently only opened as a preview. This means that the "
 "device is not loaded the next time you open this application. If you want to "
@@ -155,100 +356,575 @@ msgstr ""
 "este aplicativo. Se você quiser salvar este dispositivo, então você precisa "
 "clicar no botão salvar."
 
-#: DeviceViewerPage.qml:222
-msgid ""
-"An error occurred during communication with the camera.\n"
-"\n"
-"Technical details: %1\n"
-msgstr ""
-"Ocorreu um erro durante a comunicação com a câmera.\n"
-"Detalhes técnicos: %1\n"
+#: CameraSingleView.qml:266
+msgid "Trying again automatically. Technical details: %1"
+msgstr "Tentando novamente de forma automática. Detalhes técnicos: %1"
 
-#: DiscoverCamera.qml:25
-msgid "Discover camera"
-msgstr "Procurar câmera"
+#: CameraSingleView.qml:267
+msgid "Technical details: %1"
+msgstr "Detalhes técnicos: %1"
 
-#: DiscoverCamera.qml:33
-msgid "No camera discovered in the local network."
-msgstr "Nenhuma câmera foi descoberta localmente em sua rede."
+#: CameraSingleView.qml:269
+msgctxt "retry connecting to the camera"
+msgid "Reconnect"
+msgstr "Reconectar"
 
-#: DiscoverCamera.qml:41
-msgid "Click on a discovered camera to add it:"
-msgstr "Clique em uma câmera que você descobriu para adicioná la:"
+#: CameraSingleView.qml:280 DeviceSettingsSheet.qml:305
+msgid "Create diagnostic report…"
+msgstr "Criar relatório de diagnóstico…"
 
-#: OnvifCameraViewer.qml:30
+#: CameraSingleView.qml:331
+msgid "Saving current position as home"
+msgstr "Salvando a posição atual como Casa"
+
+#: CameraStatusBadge.qml:38
+msgctxt "camera stream status"
+msgid "Live"
+msgstr "Ao vivo"
+
+#: CameraStatusBadge.qml:39
+msgctxt "camera stream status"
+msgid "Error"
+msgstr "Erro"
+
+#: CameraStatusBadge.qml:40
+msgctxt "camera stream status"
+msgid "Reconnecting…"
+msgstr "Reconectando…"
+
+#: CameraStatusBadge.qml:41
+msgctxt "camera stream status"
+msgid "Connecting…"
+msgstr "Conectando…"
+
+#: DeviceSettingsSheet.qml:34
+msgid "New camera"
+msgstr "Nova câmera"
+
+#: DeviceSettingsSheet.qml:34 MainPage.qml:127
+msgid "Camera settings"
+msgstr "Configurações da câmera"
+
+#: DeviceSettingsSheet.qml:65
+msgid "Choose recording folder"
+msgstr "Escolher pasta de gravação"
+
+#: DeviceSettingsSheet.qml:72
+msgid "Remove camera?"
+msgstr "Remover câmera?"
+
+#: DeviceSettingsSheet.qml:73
+msgid "\"%1\" will be removed from the list."
+msgstr "\"%1\" será removida da lista."
+
+#: DeviceSettingsSheet.qml:95
+msgid "Connection settings"
+msgstr "Configurações de conexão"
+
+#: DeviceSettingsSheet.qml:98
+msgid "Camera name:"
+msgstr "Nome da câmera:"
+
+#: DeviceSettingsSheet.qml:101
+msgid "e.g. Backyard"
+msgstr "por exemplo. Jardim"
+
+#: DeviceSettingsSheet.qml:110
+msgid "Protocol:"
+msgstr "Protocolo:"
+
+#: DeviceSettingsSheet.qml:136
+msgid "IP address:"
+msgstr "Endereço IP:"
+
+#: DeviceSettingsSheet.qml:136
+msgid "Hostname:"
+msgstr "Hostname:"
+
+#: DeviceSettingsSheet.qml:139
+msgid "e.g. 192.168.0.12 (port 34567)"
+msgstr "ex.: 192.168.0.12 (porta 34567)"
+
+#: DeviceSettingsSheet.qml:140
+msgid "e.g. ipcam.local or 192.168.0.12"
+msgstr "por exemplo. ipcam.local ou 192.168.0.12"
+
+#: DeviceSettingsSheet.qml:148
+msgid "Manual stream URL:"
+msgstr "URL manual do stream:"
+
+#: DeviceSettingsSheet.qml:152
+msgid "e.g. rtsp://192.168.0.12:554/stream"
+msgstr "ex.: rtsp://192.168.0.12:554/stream"
+
+#: DeviceSettingsSheet.qml:160
+msgid "Username:"
+msgstr "Nome de usuário:"
+
+#: DeviceSettingsSheet.qml:170
+msgid "Password:"
+msgstr "Senha:"
+
+#: DeviceSettingsSheet.qml:182
+msgid "Stream transport:"
+msgstr "Transporte do stream:"
+
+#: DeviceSettingsSheet.qml:192
+msgid "Automatic (camera default)"
+msgstr "Automático (padrão da câmera)"
+
+#: DeviceSettingsSheet.qml:193
+msgid "UDP (RTP unicast)"
+msgstr "UDP (RTP unicast)"
+
+#: DeviceSettingsSheet.qml:194
+msgid "TCP (RTSP)"
+msgstr "TCP (RTSP)"
+
+#: DeviceSettingsSheet.qml:195
+msgid "RTSP over HTTP"
+msgstr "RTSP sobre HTTP"
+
+#: DeviceSettingsSheet.qml:212
+msgid "Video profile:"
+msgstr "Perfil de vídeo:"
+
+#: DeviceSettingsSheet.qml:220
+msgid "Main stream (high quality)"
+msgstr "Stream principal (alta qualidade)"
+
+#: DeviceSettingsSheet.qml:221
+msgid "Substream (fast, lower quality)"
+msgstr "Substream (rápido, qualidade menor)"
+
+#: DeviceSettingsSheet.qml:224 OnvifCameraViewer.qml:99
 msgid "Loading…"
 msgstr "Carregando…"
 
-#: OverviewPage.qml:25
-msgid "Overview"
-msgstr "Visão geral"
+#: DeviceSettingsSheet.qml:247
+msgid "Recording (all cameras)"
+msgstr "Gravação (todas as câmeras)"
 
-#: OverviewPage.qml:30
-msgctxt "adds a new camera"
-msgid "Add"
-msgstr "Adicionar"
+#: DeviceSettingsSheet.qml:251
+msgid "Save folder:"
+msgstr "Pasta de destino:"
 
-#: OverviewPage.qml:37
-msgctxt "opens the \"About\" menu"
+#: DeviceSettingsSheet.qml:261
+msgid "Browse…"
+msgstr "Procurar…"
+
+#: DeviceSettingsSheet.qml:267
+msgid "Split every:"
+msgstr "Dividir a cada:"
+
+#: DeviceSettingsSheet.qml:277
+msgid "Don't split"
+msgstr "Não dividir"
+
+#: DeviceSettingsSheet.qml:277
+msgid "%1 min"
+msgstr "%1 min"
+
+#: DeviceSettingsSheet.qml:281
+msgid "Record substream:"
+msgstr "Gravar substream:"
+
+#: DeviceSettingsSheet.qml:285
+msgid "Smaller files (lower resolution)"
+msgstr "Arquivos menores (resolução menor)"
+
+#: DeviceSettingsSheet.qml:289
+msgid "Camera properties"
+msgstr "Propriedades da câmera"
+
+#: DeviceSettingsSheet.qml:293
+msgid "Enable camera movement fix"
+msgstr "Ativar correção do movimento da câmera"
+
+#: DeviceSettingsSheet.qml:317
+msgid "Remove camera"
+msgstr "Remover a câmera"
+
+#: DiagnosticReportPage.qml:36
+msgid "Diagnostic report"
+msgstr "Relatório de diagnóstico"
+
+#: DiagnosticReportPage.qml:44
+msgid "Save diagnostic report"
+msgstr "Salvar relatório de diagnóstico"
+
+#: DiagnosticReportPage.qml:46
+msgid "JSON files (*.json)"
+msgstr "Arquivos JSON (*.json)"
+
+#: DiagnosticReportPage.qml:53
+msgid "Report saved to %1"
+msgstr "Relatório salvo em %1"
+
+#: DiagnosticReportPage.qml:56
+msgid "The report could not be saved."
+msgstr "Não foi possível salvar o relatório."
+
+#: DiagnosticReportPage.qml:78
+msgid "Help improve support for this camera"
+msgstr "Ajude a melhorar o suporte a esta câmera"
+
+#: DiagnosticReportPage.qml:83
+msgid ""
+"This test sends a series of read-only ONVIF requests to the camera \"%1\" "
+"and records how it answers. The report helps add support for cameras that "
+"don't fully follow the ONVIF standard and fix bugs. The test does not change "
+"any camera setting."
+msgstr ""
+"Este teste envia uma série de requisições ONVIF somente leitura para a "
+"câmera \"%1\" e registra como ela responde. O relatório ajuda a adicionar "
+"suporte a câmeras que não seguem totalmente o padrão ONVIF e a corrigir "
+"bugs. O teste não altera nenhuma configuração da câmera."
+
+#: DiagnosticReportPage.qml:89
+msgid "What the report contains"
+msgstr "O que o relatório contém"
+
+#: DiagnosticReportPage.qml:92
+msgid "Manufacturer, model and firmware version"
+msgstr "Fabricante, modelo e versão do firmware"
+
+#: DiagnosticReportPage.qml:93
+msgid "The services, video profiles and stream addresses the camera offers"
+msgstr ""
+"Os serviços, perfis de vídeo e endereços de stream que a câmera oferece"
+
+#: DiagnosticReportPage.qml:94
+msgid "The camera's raw replies and any errors"
+msgstr "As respostas brutas da câmera e eventuais erros"
+
+#: DiagnosticReportPage.qml:95
+msgid "The application version and operating system"
+msgstr "A versão do aplicativo e o sistema operacional"
+
+#: DiagnosticReportPage.qml:101
+msgid "What is removed from it"
+msgstr "O que é removido dele"
+
+#: DiagnosticReportPage.qml:104
+msgid "Username and password, also when they appear inside stream addresses"
+msgstr ""
+"Usuário e senha, inclusive quando aparecem dentro de endereços de stream"
+
+#: DiagnosticReportPage.qml:105
+msgid "Serial number, MAC addresses and unique identifiers"
+msgstr "Número de série, endereços MAC e identificadores únicos"
+
+#: DiagnosticReportPage.qml:106
+msgid "IP addresses and the camera's host name"
+msgstr "Endereços IP e o nome de host da câmera"
+
+#: DiagnosticReportPage.qml:114
+msgid ""
+"Nothing is sent automatically. When the test finishes you can read the whole "
+"report and decide whether to save or share it."
+msgstr ""
+"Nada é enviado automaticamente. Quando o teste terminar, você poderá ler o "
+"relatório inteiro e decidir se quer salvá-lo ou compartilhá-lo."
+
+#: DiagnosticReportPage.qml:117
+msgid "Run test"
+msgstr "Executar teste"
+
+#: DiagnosticReportPage.qml:135
+msgid "Testing: %1"
+msgstr "Testando: %1"
+
+#: DiagnosticReportPage.qml:141
+msgid "%1 request done"
+msgid_plural "%1 requests done"
+msgstr[0] "%1 requisição concluída"
+msgstr[1] "%1 requisições concluídas"
+
+#: DiagnosticReportPage.qml:147 SdCardPage.qml:178
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: DiagnosticReportPage.qml:171
+msgid "Unknown camera"
+msgstr "Câmera desconhecida"
+
+#: DiagnosticReportPage.qml:178
+msgid "Firmware: %1"
+msgstr "Firmware: %1"
+
+#: DiagnosticReportPage.qml:183
+msgid "%1 requests succeeded, %2 failed"
+msgstr "%1 requisições bem-sucedidas, %2 com falha"
+
+#: DiagnosticReportPage.qml:191
+msgid "Findings"
+msgstr "Observações"
+
+#: DiagnosticReportPage.qml:217
+msgid "Full report"
+msgstr "Relatório completo"
+
+#: DiagnosticReportPage.qml:220
+msgid ""
+"This is exactly what would be shared. Check it before sending it to anyone."
+msgstr ""
+"Isto é exatamente o que seria compartilhado. Confira antes de enviar para "
+"alguém."
+
+#: DiagnosticReportPage.qml:239
+msgid "Save to file…"
+msgstr "Salvar em arquivo…"
+
+#: DiagnosticReportPage.qml:247
+msgid "Copy to clipboard"
+msgstr "Copiar para a área de transferência"
+
+#: DiagnosticReportPage.qml:254
+msgid "Report copied to the clipboard."
+msgstr "Relatório copiado para a área de transferência."
+
+#: DiagnosticReportPage.qml:262
+msgid "Run again"
+msgstr "Executar novamente"
+
+#: MainPage.qml:54
+msgid "Cameras"
+msgstr "Câmeras"
+
+#: MainPage.qml:64 RecordingsPage.qml:150
+msgid "All cameras"
+msgstr "Todas as câmeras"
+
+#: MainPage.qml:115 RecordingsPage.qml:32
+#, fuzzy
+msgid "Recordings"
+msgstr "Gravar"
+
+#: MainPage.qml:121
+msgid "Add camera"
+msgstr "Adicionar câmera"
+
+#: MainPage.qml:134
 msgid "About"
 msgstr "Sobre"
 
-#: OverviewPage.qml:57
-msgid "Automaticly discover camera"
-msgstr "Descobrir automaticamente câmeras"
+#: MainPage.qml:154
+msgid "No cameras yet"
+msgstr "Nenhuma câmera ainda"
 
-#: OverviewPage.qml:66
-msgid "Automatically find a camera in your network."
-msgstr "Encontrar automaticamente uma câmera em sua rede."
+#: MainPage.qml:155
+msgid "Add a network camera to start viewing and controlling it."
+msgstr "Adicione uma câmera de rede para começar a visualizá-la e controlá-la."
 
-#: OverviewPage.qml:75
+#: MainPage.qml:157
+msgctxt "adds a new camera"
+msgid "Add camera"
+msgstr "Adicionar câmera"
+
+#: OnvifCameraViewer.qml:98 OnvifCameraViewer.qml:123
+msgid "Connection lost. Reconnecting…"
+msgstr "Conexão perdida. Reconectando…"
+
+#: OnvifCameraViewer.qml:99
+msgid "Snapshot unavailable"
+msgstr "Imagem indisponível"
+
+#: RecordingPlayerPage.qml:84
 #, fuzzy
-msgid "Add demonstration camera"
-msgstr "Adicionar câmara de demonstração"
+msgid "Recording"
+msgstr "Gravar"
 
-#: OverviewPage.qml:83
+#: RecordingPlayerPage.qml:90 RecordingsPage.qml:204
+msgid "Open with the default player"
+msgstr ""
+
+#: RecordingPlayerPage.qml:99 RecordingsPage.qml:209
+msgid "Move to trash"
+msgstr ""
+
+#: RecordingPlayerPage.qml:107 RecordingsPage.qml:184
+msgid "Move to trash?"
+msgstr ""
+
+#: RecordingPlayerPage.qml:108 RecordingsPage.qml:185
 #, fuzzy
-msgid ""
-"These demonstration cameras show you some on the capabilities, without "
-"owning a camera."
+msgid "The recording \"%1\" will be moved to the trash."
+msgstr "\"%1\" será removida da lista."
+
+#: RecordingPlayerPage.qml:163 RecordingsPage.qml:175
+#, fuzzy
+msgid "The recording could not be moved to the trash."
+msgstr "Não foi possível salvar o relatório."
+
+#: RecordingPlayerPage.qml:171
+msgid "This recording cannot be played: %1"
 msgstr ""
-"Estas câmeras de demonstração mostram algumas das capacidades do aplicativo, "
-"sem possuir uma câmera."
 
-#: OverviewPage.qml:91
-msgid "Manually add camera"
-msgstr "Adicionar manualmente uma câmera"
+#: RecordingPlayerPage.qml:199
+#, fuzzy
+msgid "Previous recording"
+msgstr "Parar gravação"
 
-#: OverviewPage.qml:101
-msgid ""
-"Manually adding a camera means that you need to provide the connection "
-"parameters yourself."
+#: RecordingPlayerPage.qml:209 SdCardPlayerPage.qml:195
+msgid "Pause"
+msgstr "Pausar"
+
+#: RecordingPlayerPage.qml:209 RecordingsPage.qml:199 SdCardPage.qml:192
+#: SdCardPlayerPage.qml:195
+msgid "Play"
+msgstr "Reproduzir"
+
+#: RecordingPlayerPage.qml:217
+#, fuzzy
+msgid "Next recording"
+msgstr "Parar gravação"
+
+#: RecordingsPage.qml:69
+msgctxt "recording start time, then its segment number"
+msgid "%1 (part %2)"
 msgstr ""
-"Adicionar manualmente uma câmera significa que você precisa fornecer os "
-"parâmetros de conexão."
 
-#: OverviewPage.qml:121
-msgid "You can add a camera by clicking the \"Add\" button below."
-msgstr "Você pode adicionar uma câmera clicando no botão \"Adicionar\" abaixo."
+#: RecordingsPage.qml:114 SdCardPage.qml:76 SdCardPlayerPage.qml:72
+msgid "SD card"
+msgstr "Cartão SD"
 
-#: OverviewPage.qml:168
-msgid "An error occurred during communication with the camera."
-msgstr "Ocorreu um erro durante a comunicação com a câmera."
+#: RecordingsPage.qml:115
+msgid "Recordings stored on the camera's SD card"
+msgstr "Gravações armazenadas no cartão SD da câmera"
 
-#: OverviewPage.qml:176
-msgid "The camera doesn't support the retrieval of snapshots."
-msgstr "A câmera não suporta a recuperação de instantâneos."
+#: RecordingsPage.qml:121
+#, fuzzy
+msgid "Open folder"
+msgstr "Pasta de destino:"
 
-#: OverviewPage.qml:199
-msgctxt "Go to view a camera"
-msgid "View"
-msgstr "Visão"
+#: RecordingsPage.qml:141 SdCardPage.qml:107
+msgid "Camera:"
+msgstr "Câmera:"
 
-#: OverviewPage.qml:208
-msgctxt "Go to settings of a camera"
-msgid "Settings"
-msgstr "Configurações"
+#: RecordingsPage.qml:164
+#, fuzzy
+msgid "1 recording"
+msgid_plural "%1 recordings"
+msgstr[0] "Parar gravação"
+msgstr[1] "Parar gravação"
+
+#: RecordingsPage.qml:230
+msgid "No recordings of this camera yet"
+msgstr ""
+
+#: RecordingsPage.qml:231
+#, fuzzy
+msgid "No recordings yet"
+msgstr "Parar gravação"
+
+#: RecordingsPage.qml:232
+msgid "Videos recorded with the Record button are saved in %1."
+msgstr ""
+
+#: RecordingsPage.qml:292 SdCardPage.qml:271
+msgctxt "a recording still being written"
+msgid "Recording"
+msgstr "Gravando"
+
+#: RecordingsPage.qml:308
+msgctxt "camera name · file size"
+msgid "%1 · %2"
+msgstr ""
+
+#: SdCardPage.qml:120
+msgid "Previous day"
+msgstr "Dia anterior"
+
+#: SdCardPage.qml:135
+msgid "Next day"
+msgstr "Próximo dia"
+
+#: SdCardPage.qml:144
+msgid "Newest day"
+msgstr "Dia mais recente"
+
+#: SdCardPage.qml:158
+msgid "Could not list the recordings on the SD card: %1"
+msgstr "Não foi possível listar as gravações do cartão SD: %1"
+
+#: SdCardPage.qml:170
+msgid "Downloading %2 (%3%), 1 more waiting"
+msgid_plural "Downloading %2 (%3%), %1 more waiting"
+msgstr[0] "Baixando %2 (%3%), mais 1 na fila"
+msgstr[1] "Baixando %2 (%3%), mais %1 na fila"
+
+#: SdCardPage.qml:173 SdCardPlayerPage.qml:124
+msgid "Downloading %1 (%2%)"
+msgstr "Baixando %1 (%2%)"
+
+#: SdCardPage.qml:175
+msgid "Download failed: %1"
+msgstr "Falha no download: %1"
+
+#: SdCardPage.qml:197 SdCardPage.qml:283
+msgid "Download to the recording folder"
+msgstr "Baixar para a pasta de gravações"
+
+#: SdCardPage.qml:222
+msgid "No camera with an SD card is connected"
+msgstr "Nenhuma câmera com cartão SD conectada"
+
+#: SdCardPage.qml:223
+msgid "No recordings on this day"
+msgstr "Nenhuma gravação neste dia"
+
+#: SdCardPage.qml:224
+msgid "The SD card has no recordings"
+msgstr "O cartão SD não tem gravações"
+
+#: SdCardPage.qml:226
+msgid ""
+"Cameras that support ONVIF Profile G (recording search and playback) show "
+"their SD card here once connected."
+msgstr "Câmeras compatíveis com o ONVIF Profile G (busca e reprodução de gravações) mostram aqui o cartão SD depois de conectadas."
+
+#: SdCardPage.qml:264
+msgctxt "start time – end time"
+msgid "%1 – %2"
+msgstr "%1 – %2"
+
+#: SdCardPage.qml:273
+msgctxt "duration · video source"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: SdCardPage.qml:283
+msgid "Downloading"
+msgstr "Baixando"
+
+#: SdCardPlayerPage.qml:58
+msgid "The camera is not connected."
+msgstr "A câmera não está conectada."
+
+#: SdCardPlayerPage.qml:87
+msgid "Download this hour"
+msgstr "Baixar esta hora"
+
+#: SdCardPlayerPage.qml:114 SdCardPlayerPage.qml:115
+msgid "The recording cannot be played: %1"
+msgstr "Não foi possível reproduzir a gravação: %1"
+
+#: SdCardPlayerPage.qml:126
+msgid "Saved to %1"
+msgstr "Salvo em %1"
+
+#: SdCardPlayerPage.qml:169
+msgid "End of the recording"
+msgstr "Fim da gravação"
+
+#: SdCardPlayerPage.qml:186
+msgid "Back 30 seconds"
+msgstr "Voltar 30 segundos"
+
+#: SdCardPlayerPage.qml:208
+msgid "Forward 30 seconds"
+msgstr "Avançar 30 segundos"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:11
 msgid ""
@@ -287,9 +963,8 @@ msgid "The camera settings page"
 msgstr "A página de configurações da câmera"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:42
-#, fuzzy
 msgid "This is a minor release, with the following changes:"
-msgstr "Esta é uma versão menor, com os seguintes aprimoramentos:"
+msgstr "Esta é uma versão menor, com as seguintes alterações:"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:44
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:57
@@ -299,13 +974,15 @@ msgstr "Algumas pequenas melhorias"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:45
 msgid "Now requires Qt 5.12"
-msgstr ""
+msgstr "Agora requer Qt 5.12"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:46
 msgid ""
 "Removed option for including breeze icons in the binary, however is it "
 "configured as fallback theme"
 msgstr ""
+"Removida a opção de incluir os ícones Breeze no binário; agora eles são "
+"configurados como tema alternativo"
 
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:52
 #: ../desktop/net.meijn.onvifviewer.appdata.xml.in:63
@@ -421,12 +1098,73 @@ msgstr "Adicionado suporte para zoom'ing"
 msgid "Improved build system"
 msgstr "Melhoria no sistema de construção"
 
+#~ msgctxt "recording indicator"
+#~ msgid "● REC"
+#~ msgstr "● REC"
+
+#~ msgid "Main developer"
+#~ msgstr "Principal desenvolvedor"
+
+#~ msgid "New manual device"
+#~ msgstr "Novo dispositivo manual"
+
+#~ msgid "Device settings"
+#~ msgstr "Configurações do dispositivo"
+
+#~ msgctxt "opens pan/tilt/zoom overlay"
+#~ msgid "Move"
+#~ msgstr "Mover"
+
+#~ msgctxt "opens device information overlay"
+#~ msgid "Device information"
+#~ msgstr "Informações do dispositivo"
+
+#~ msgid ""
+#~ "An error occurred during communication with the camera.\n"
+#~ "\n"
+#~ "Technical details: %1\n"
+#~ msgstr ""
+#~ "Ocorreu um erro durante a comunicação com a câmera.\n"
+#~ "Detalhes técnicos: %1\n"
+
+#~ msgid "No camera discovered in the local network."
+#~ msgstr "Nenhuma câmera foi descoberta localmente em sua rede."
+
+#~ msgid "Overview"
+#~ msgstr "Visão geral"
+
+#~ msgctxt "adds a new camera"
+#~ msgid "Add"
+#~ msgstr "Adicionar"
+
+#~ msgid ""
+#~ "Manually adding a camera means that you need to provide the connection "
+#~ "parameters yourself."
+#~ msgstr ""
+#~ "Adicionar manualmente uma câmera significa que você precisa fornecer os "
+#~ "parâmetros de conexão."
+
+#~ msgid "You can add a camera by clicking the \"Add\" button below."
+#~ msgstr ""
+#~ "Você pode adicionar uma câmera clicando no botão \"Adicionar\" abaixo."
+
+#~ msgid "An error occurred during communication with the camera."
+#~ msgstr "Ocorreu um erro durante a comunicação com a câmera."
+
+#~ msgid "The camera doesn't support the retrieval of snapshots."
+#~ msgstr "A câmera não suporta a recuperação de instantâneos."
+
+#~ msgctxt "Go to view a camera"
+#~ msgid "View"
+#~ msgstr "Visão"
+
+#~ msgctxt "Go to settings of a camera"
+#~ msgid "Settings"
+#~ msgstr "Configurações"
+
 #~ msgid "net.meijn.onvifviewer"
 #~ msgstr "net.meijn.onvifviewer"
 
 #~ msgctxt "opens the \"About\" menu"
 #~ msgid "About ONVIFViewer"
 #~ msgstr "Sobre o ONVIFViewer"
-
-#~ msgid "Settings"
-#~ msgstr "Configurações"

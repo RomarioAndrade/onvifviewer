@@ -20,15 +20,73 @@
 #include "onvifmediaservice.h"
 #include "onvifmedia2service.h"
 #include "onvifptzservice.h"
+#include "onvifreplayservice.h"
+#include "onvifsearchservice.h"
 #include "onvifsnapshotdownloader.h"
 #include "sofiaconnection.h"
 #include "sofiamediaserver.h"
 #include <QDebug>
+#include <QJsonObject>
+#include <QTimer>
 #include <QUrlQuery>
 #include <QVariantMap>
 #include <algorithm>
+#include <iterator>
 
 namespace {
+// Turns a Sofia SystemInfo object into display rows: the fields people look
+// for first, then whatever else this firmware reports, alphabetically.
+QVariantList sofiaSystemInfoRows(const QJsonObject& info)
+{
+    static const QStringList order = {
+        QStringLiteral("DeviceModel"), QStringLiteral("SoftWareVersion"), QStringLiteral("BuildTime"),
+        QStringLiteral("HardWare"), QStringLiteral("HardWareVersion"), QStringLiteral("SerialNo"),
+        QStringLiteral("DeviceRunTime"), QStringLiteral("VideoInChannel"), QStringLiteral("ExtraChannel"),
+        QStringLiteral("DigChannel"), QStringLiteral("VideoOutChannel"), QStringLiteral("AudioInChannel"),
+        QStringLiteral("TalkInChannel"), QStringLiteral("TalkOutChannel"), QStringLiteral("AlarmInChannel"),
+        QStringLiteral("AlarmOutChannel"), QStringLiteral("EncryptVersion"), QStringLiteral("UpdataTime"),
+    };
+    QStringList keys = info.keys();
+    std::sort(keys.begin(), keys.end(), [](const QString& a, const QString& b) {
+        const qsizetype ia = order.indexOf(a);
+        const qsizetype ib = order.indexOf(b);
+        if (ia >= 0 || ib >= 0) {
+            return ia >= 0 && (ib < 0 || ia < ib);
+        }
+        return a < b;
+    });
+
+    QVariantList rows;
+    for (const QString& key : std::as_const(keys)) {
+        const QJsonValue value = info.value(key);
+        QString text;
+        if (value.isString()) {
+            text = value.toString().trimmed();
+        } else if (value.isDouble()) {
+            text = QString::number(value.toInteger());
+        } else if (value.isBool()) {
+            text = value.toBool() ? QStringLiteral("true") : QStringLiteral("false");
+        } else {
+            continue;  // nested objects are not expected here
+        }
+        if (text.isEmpty()) {
+            continue;
+        }
+        QVariantMap row{{QStringLiteral("key"), key}, {QStringLiteral("value"), text}};
+        if (key == QLatin1String("DeviceRunTime")) {
+            // Hex-encoded number of minutes, e.g. "0x0001F532".
+            bool ok = false;
+            const qint64 minutes = text.startsWith(QLatin1String("0x"), Qt::CaseInsensitive)
+                                       ? text.mid(2).toLongLong(&ok, 16) : text.toLongLong(&ok);
+            if (ok) {
+                row.insert(QStringLiteral("minutes"), minutes);
+            }
+        }
+        rows.append(row);
+    }
+    return rows;
+}
+
 // Sofia devices default to port 34567; the hostname field may carry ":port".
 void splitHostPort(const QString& hostName, QString* host, quint16* port)
 {
@@ -49,14 +107,25 @@ void splitHostPort(const QString& hostName, QString* host, quint16* port)
 OnvifDevice::OnvifDevice(QObject* parent) :
     QObject(parent),
     m_preferContinuousMove(false),
+    m_systemInfoTimeout(new QTimer(this)),
+    m_reconnectTimer(new QTimer(this)),
     m_cachedDeviceInformation(new OnvifDeviceInformation(this)),
     m_cachedSnapshotDownloader(new OnvifSnapshotDownloader(this)),
     m_recorder(new OnvifRecorder(this))
 {
+    m_systemInfoTimeout->setSingleShot(true);
+    m_systemInfoTimeout->setInterval(10000);
+    connect(m_systemInfoTimeout, &QTimer::timeout, this, [this]() {
+        if (m_systemInfoLoading) {
+            setSystemInfo(m_systemInfo, QStringLiteral("timeout"));
+        }
+    });
     connect(&m_connection, &OnvifDeviceConnection::servicesAvailable,
             this, &OnvifDevice::servicesAvailable);
     connect(&m_connection, &OnvifDeviceConnection::errorStringChanged,
-            this, &OnvifDevice::errorStringChanged);
+            this, &OnvifDevice::onConnectionErrorChanged);
+    m_reconnectTimer->setSingleShot(true);
+    connect(m_reconnectTimer, &QTimer::timeout, this, &OnvifDevice::attemptReconnect);
 
     m_ptzStopTimer.setSingleShot(true);
     connect(&m_ptzStopTimer, &QTimer::timeout,
@@ -74,6 +143,14 @@ OnvifDevice::OnvifDevice(QObject* parent) :
             this, [this]() { emit canRecordChanged(canRecord()); });
     connect(this, &OnvifDevice::deviceTypeChanged,
             this, [this]() { emit canRecordChanged(canRecord()); });
+    // The Profile G services come and go with the connection (a failure
+    // drops every service).
+    connect(&m_connection, &OnvifDeviceConnection::servicesAvailable,
+            this, &OnvifDevice::supportsSdCardChanged);
+    connect(&m_connection, &OnvifDeviceConnection::errorStringChanged,
+            this, &OnvifDevice::supportsSdCardChanged);
+    connect(this, &OnvifDevice::deviceTypeChanged,
+            this, &OnvifDevice::supportsSdCardChanged);
 
     // TODO: Figure out why qRegisterMetaType is needed, when we already called Q_DECLARE_METATYPE
     qRegisterMetaType<OnvifDeviceInformation> ("OnvifDeviceInformation");
@@ -84,6 +161,11 @@ bool OnvifDevice::canRecord() const
     // Recording drives ffmpeg against an RTSP URL; that is the ONVIF/manual-URL
     // path. Sofia streams through a local video-only bridge and is excluded.
     return !isSofia() && !streamUri().isEmpty();
+}
+
+bool OnvifDevice::supportsSdCard() const
+{
+    return !isSofia() && m_connection.getSearchService() && m_connection.getReplayService();
 }
 
 bool OnvifDevice::isRecording() const
@@ -165,6 +247,11 @@ void OnvifDevice::beginRecording(const QUrl& uri)
     m_recorder->start(uri, m_pendingRecordFolder, baseName, m_pendingRecordSegmentSeconds);
 }
 
+QString OnvifDevice::recordingBaseName() const
+{
+    return OnvifRecorder::fileBaseName(m_deviceName.isEmpty() ? m_hostName : m_deviceName);
+}
+
 void OnvifDevice::onRecordStreamUriReady(const QUrl& streamUri)
 {
     if (!m_recordRequestInFlight) {
@@ -221,7 +308,16 @@ void OnvifDevice::ensureSofia()
     if (!m_sofia) {
         m_sofia = new SofiaConnection(this);
         connect(m_sofia, &SofiaConnection::errorStringChanged,
-                this, &OnvifDevice::errorStringChanged);
+                this, &OnvifDevice::onConnectionErrorChanged);
+        connect(m_sofia, &SofiaConnection::loggedIn, this, &OnvifDevice::connectionRestored);
+        connect(m_sofia, &SofiaConnection::systemInfoReady, this, [this](const QJsonObject& info) {
+            setSystemInfo(sofiaSystemInfoRows(info), QString());
+        });
+        connect(m_sofia, &SofiaConnection::systemInfoFailed, this, [this](const QString& reason) {
+            if (m_systemInfoLoading) {
+                setSystemInfo(m_systemInfo, reason);
+            }
+        });
     }
     if (!m_sofiaMedia) {
         m_sofiaMedia = new SofiaMediaServer(this);
@@ -247,8 +343,9 @@ void OnvifDevice::connectToDevice()
         }
         ensureSofia();
         m_sofia->connectToDevice();
-        // Serve the native video as a local MPEG-TS URL for the normal player,
-        // and OPSNAP still images at /snapshot.jpg for the overview cards.
+        // Serve the native video and audio as a local Matroska URL for the
+        // normal player, and OPSNAP still images at /snapshot.jpg for the
+        // overview cards.
         m_sofiaMedia->start();
         m_cachedSnapshotDownloader->setSnapshotUri(snapshotUri());
         emit streamUriChanged(streamUri());
@@ -269,6 +366,8 @@ void OnvifDevice::connectToDevice()
 
 void OnvifDevice::reconnectToDevice()
 {
+    // A manual reconnect (or new settings) starts over without back-off.
+    stopAutoReconnect();
     if (isSofia()) {
         if (m_sofiaMedia) {
             m_sofiaMedia->stop();
@@ -338,9 +437,9 @@ QUrl OnvifDevice::snapshotUri() const
 
 QUrl OnvifDevice::streamUri() const
 {
-    // Sofia devices stream through the local MPEG-TS bridge. The stream type
+    // Sofia devices stream through the local Matroska bridge. The stream type
     // is part of the path so a profile switch yields a fresh URL, making the
-    // player reconnect (the server serves the live TS on any non-snapshot path).
+    // player reconnect (the server serves the live stream on any non-snapshot path).
     if (isSofia()) {
         const QString base = m_sofiaMedia ? m_sofiaMedia->url() : QString();
         return base.isEmpty() ? QUrl() : QUrl(base + QStringLiteral("live/") + sofiaStreamType());
@@ -364,13 +463,129 @@ QUrl OnvifDevice::streamUri() const
 
 QString OnvifDevice::errorString() const
 {
+    const QString current = currentConnectionError();
+    // Between attempts the connection itself has no error (each attempt
+    // starts clean); keep showing why the camera is unreachable.
+    if (current.isEmpty() && m_reconnecting) {
+        return m_lastConnectionError;
+    }
+    return current;
+}
+
+QString OnvifDevice::currentConnectionError() const
+{
+    if (isSofia()) {
+        return m_sofia ? m_sofia->errorString() : QString();
+    }
     return m_connection.errorString();
+}
+
+bool OnvifDevice::reconnecting() const
+{
+    return m_reconnecting;
+}
+
+namespace {
+// Waits before each automatic reconnection attempt; the last one repeats for
+// as long as the camera stays away.
+constexpr int kReconnectDelaysMs[] { 2000, 5000, 10000, 20000, 30000 };
+// A connection that held this long counts as stable: the next loss starts
+// the back-off from the beginning.
+constexpr int kStableConnectionMs = 60000;
+}
+
+void OnvifDevice::onConnectionErrorChanged()
+{
+    const QString current = currentConnectionError();
+    if (!current.isEmpty()) {
+        m_lastConnectionError = current;
+        if (m_connectedSince.isValid() && m_connectedSince.elapsed() >= kStableConnectionMs) {
+            m_reconnectAttempt = 0;
+        }
+        m_connectedSince.invalidate();
+        const bool retryable = isSofia() ? (m_sofia && m_sofia->isErrorRetryable())
+                                         : m_connection.isErrorRetryable();
+        if (retryable) {
+            scheduleReconnect();
+        } else {
+            // Wrong password, a refused request, ...: retrying cannot help and
+            // could lock the account. Leave it to the user.
+            stopAutoReconnect();
+        }
+    }
+    emit errorStringChanged(errorString());
+}
+
+void OnvifDevice::scheduleReconnect()
+{
+    if (m_hostName.isEmpty() || m_reconnectTimer->isActive()) {
+        // Several requests of one attempt can fail together; one retry is enough.
+        return;
+    }
+    constexpr int count = int(std::size(kReconnectDelaysMs));
+    const int delay = kReconnectDelaysMs[qMin(m_reconnectAttempt, count - 1)];
+    ++m_reconnectAttempt;
+    qInfo().noquote() << "Camera" << m_hostName << "unreachable (" << m_lastConnectionError
+                      << "); reconnecting in" << delay / 1000 << "s, attempt" << m_reconnectAttempt;
+    setReconnecting(true);
+    m_reconnectTimer->start(delay);
+}
+
+void OnvifDevice::attemptReconnect()
+{
+    if (isSofia()) {
+        // Only the control connection: the video has its own link, which the
+        // player re-opens by itself.
+        if (m_sofia) {
+            m_sofia->connectToDevice();
+        }
+        return;
+    }
+    if (!m_hostName.isEmpty()) {
+        m_connection.disconnectFromDevice();
+        m_connection.connectToDevice();
+    }
+    emit snapshotUriChanged(snapshotUri());
+    emit streamUriChanged(streamUri());
+}
+
+void OnvifDevice::connectionRestored()
+{
+    if (!m_connectedSince.isValid()) {
+        m_connectedSince.start();
+    }
+    if (m_reconnecting) {
+        qInfo().noquote() << "Camera" << m_hostName << "is back";
+        m_reconnectTimer->stop();
+        setReconnecting(false);
+        emit errorStringChanged(errorString());
+    }
+}
+
+void OnvifDevice::stopAutoReconnect()
+{
+    m_reconnectTimer->stop();
+    m_reconnectAttempt = 0;
+    if (m_reconnecting) {
+        setReconnecting(false);
+        emit errorStringChanged(errorString());
+    }
+}
+
+void OnvifDevice::setReconnecting(bool reconnecting)
+{
+    if (m_reconnecting != reconnecting) {
+        m_reconnecting = reconnecting;
+        emit reconnectingChanged(m_reconnecting);
+    }
 }
 
 void OnvifDevice::servicesAvailable()
 {
     auto* device = qobject_cast<OnvifDeviceConnection*> (sender());
     Q_ASSERT(device);
+    // The camera answered GetServices/GetCapabilities: it is reachable again.
+    connectionRestored();
 
     OnvifDeviceService* deviceService = device->getDeviceService();
     if (deviceService) {
@@ -725,8 +940,74 @@ void OnvifDevice::setPreferContinuousMove(bool preferContinuousMove)
 
 void OnvifDevice::deviceInformationAvailable(const OnvifDeviceInformation& deviceInformation)
 {
+    connectionRestored();
     *m_cachedDeviceInformation = deviceInformation;
     emit deviceInformationChanged(m_cachedDeviceInformation);
+    updateOnvifSystemInfo();
+}
+
+QVariantList OnvifDevice::systemInfo() const
+{
+    return m_systemInfo;
+}
+
+bool OnvifDevice::systemInfoLoading() const
+{
+    return m_systemInfoLoading;
+}
+
+QString OnvifDevice::systemInfoError() const
+{
+    return m_systemInfoError;
+}
+
+void OnvifDevice::setSystemInfo(const QVariantList& info, const QString& error)
+{
+    m_systemInfoTimeout->stop();
+    m_systemInfo = info;
+    m_systemInfoError = error;
+    m_systemInfoLoading = false;
+    emit systemInfoChanged();
+}
+
+void OnvifDevice::updateOnvifSystemInfo()
+{
+    if (isSofia()) {
+        return;
+    }
+    const QList<QPair<QString, QString>> fields = {
+        {QStringLiteral("manufacturer"), m_cachedDeviceInformation->manufacturer()},
+        {QStringLiteral("model"), m_cachedDeviceInformation->model()},
+        {QStringLiteral("firmwareVersion"), m_cachedDeviceInformation->firmwareVersion()},
+        {QStringLiteral("serialNumber"), m_cachedDeviceInformation->serialNumber()},
+        {QStringLiteral("hardwareId"), m_cachedDeviceInformation->hardwareId()},
+    };
+    QVariantList rows;
+    for (const auto& [key, value] : fields) {
+        if (!value.trimmed().isEmpty()) {
+            rows.append(QVariantMap{{QStringLiteral("key"), key}, {QStringLiteral("value"), value.trimmed()}});
+        }
+    }
+    // ONVIF cameras report it once while connecting; without a connection
+    // there is nothing to show.
+    setSystemInfo(rows, rows.isEmpty() ? QStringLiteral("not-connected") : QString());
+}
+
+void OnvifDevice::requestSystemInfo()
+{
+    if (!isSofia()) {
+        updateOnvifSystemInfo();
+        return;
+    }
+    if (!m_sofia) {
+        setSystemInfo(QVariantList(), QStringLiteral("not-connected"));
+        return;
+    }
+    m_systemInfoLoading = true;
+    m_systemInfoError.clear();
+    emit systemInfoChanged();
+    m_systemInfoTimeout->start();
+    m_sofia->requestSystemInfo();
 }
 
 QString OnvifDevice::deviceName() const
