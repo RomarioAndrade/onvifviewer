@@ -96,14 +96,19 @@ and deployment instructions.
 
 ### Build
 
-Then build ONVIFViewer using CMake:
+Then build ONVIFViewer using CMake, in a `build-onvifviewer` folder inside the
+source tree (git ignores it):
 
     git clone https://github.com/RomarioAndrade/onvifviewer.git
+    cd onvifviewer
     mkdir build-onvifviewer
     cd build-onvifviewer
-    cmake -DCMAKE_BUILD_TYPE=Release ../onvifviewer
+    cmake -DCMAKE_BUILD_TYPE=Release ..
     make -j$(nproc)
     cd ..
+
+The commands below are run from the `onvifviewer` folder. To rebuild after
+changing the code, run `make -j$(nproc)` in `build-onvifviewer` again.
 
 To run the unit tests afterwards:
 
