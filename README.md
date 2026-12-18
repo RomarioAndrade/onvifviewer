@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # ONVIFViewer
 
-**ONVIF camera viewer for Plasma Mobile and Linux desktop**
+**ONVIF and XMEye/Sofia IP camera viewer for the Linux desktop, Plasma Mobile and Windows**
 
 The goal of this project is to replace the proprietary app that was needed to configure and view my IP camera. The ONVIF protocol can be used to view and configure many types of camera's and is a open standard that can be implemented using standard SOAP libraries. Using Qt6 for the back-end and Kirigami UI framework makes this application a cross-platform solution. The primary focus is Plasma mobile and the Linux desktop, but an Android build is also available. 
 
@@ -27,15 +27,24 @@ and KDE Frameworks 6 (KF6), and the focus is on making the viewer work with
 real-world IP cameras — including the many models that don't fully comply with
 the ONVIF specification.
 
-Features added in this fork include automatic discovery of cameras on the LAN, a
-single-screen UI with a camera sidebar, per-camera stream transport and video
-profile selection, per-camera rotation and horizontal/vertical mirroring for
-sideways or upside-down cameras, remembered digital zoom and pan (wheel/drag or
-toolbar), press-and-hold PTZ control, snapshot download,
-an audio preview with a mute toggle, recording ONVIF streams to disk
-(optionally split into time-based segments), and browsing, playing back and
-downloading the recordings on a camera's SD card for cameras that support ONVIF
-Profile G.
+Features added in this fork include:
+
+- **Cameras:** automatic discovery on the LAN; ONVIF cameras and native
+  support for XMEye/Sofia (DVRIP) cameras that have no working ONVIF;
+  automatic reconnection when a camera drops off the network.
+- **Viewing:** a single-screen UI with a camera sidebar and a grid view;
+  per-camera stream transport and video profile selection; rotation and
+  horizontal/vertical mirroring for sideways or upside-down cameras;
+  remembered digital zoom and pan (wheel/drag or toolbar); an audio preview
+  with a mute toggle; snapshot download.
+- **PTZ:** press-and-hold pan, tilt and zoom, and a home position.
+- **Recording:** record ONVIF camera streams to disk, optionally split into
+  time-based segments or from the lower-resolution substream; a gallery of the
+  recordings with thumbnails and a built-in player.
+- **SD card:** browse, play back and download the recordings stored on a
+  camera's SD card, for cameras that support ONVIF Profile G.
+- **Diagnostics:** a camera information dialog and a diagnostic report, with
+  passwords and addresses removed, to attach to bug reports.
 
 The original author, Casper Meijn, stopped development on the upstream project;
 this fork picks it back up. Contributions are welcome — feel free to open an
@@ -66,7 +75,11 @@ To run the application you also need these QML runtime modules and the icon them
         qml6-module-qtquick-controls qml6-module-qtquick-layouts \
         qml6-module-qtquick-window qml6-module-qtquick-templates \
         qml6-module-qtqml-models qml6-module-qtmultimedia \
-        breeze-icon-theme
+        breeze-icon-theme ffmpeg
+
+The `ffmpeg` command is used for recording, for the thumbnails and durations
+in the recordings gallery and for downloading from a camera's SD card; the
+rest of the application works without it.
 
 On other distributions install the equivalent packages. The optional
 `KDSoapWSDiscoveryClient` library enables automatic discovery of cameras on the
@@ -89,7 +102,13 @@ Then build ONVIFViewer using CMake:
     mkdir build-onvifviewer
     cd build-onvifviewer
     cmake -DCMAKE_BUILD_TYPE=Release ../onvifviewer
-    make
+    make -j$(nproc)
+    cd ..
+
+To run the unit tests afterwards:
+
+    cd build-onvifviewer
+    ctest
     cd ..
 
 ### Run
@@ -110,14 +129,16 @@ Optionally install it system-wide:
 
 ### The app crashes (segfault) when viewing an H.265 camera
 
-Some GPU/driver combinations crash inside the Qt FFmpeg backend when
-hardware-accelerated H.265 (HEVC) decoding fails — it tries to map an invalid
-GPU surface and segfaults. To avoid this, ONVIFViewer defaults to **software
-decoding**.
+This concerns the Qt Multimedia fallback, used when ONVIFViewer is built
+without `libmpv`. Some GPU/driver combinations crash inside the Qt FFmpeg
+backend when hardware-accelerated H.265 (HEVC) decoding fails — it tries to
+map an invalid GPU surface and segfaults. To avoid this, the fallback defaults
+to **software decoding**. (With `libmpv`, mpv uses hardware decoding only where
+it is known to be safe and falls back to software by itself.)
 
-If you know your GPU handles HEVC reliably and want hardware decoding back,
-re-enable it by setting the environment variable to your device type (for
-example `vaapi` or `vdpau`):
+If you know your GPU handles HEVC reliably and want hardware decoding back in
+the fallback, set the environment variable to your device type (for example
+`vaapi` or `vdpau`):
 
     QT_FFMPEG_DECODING_HW_DEVICE_TYPES=vaapi ./build-onvifviewer/bin/onvifviewer
 
@@ -133,6 +154,20 @@ TCP); if a camera does not accept TCP, try **RTSP over HTTP**.
 Without `libmpv` the Qt Multimedia fallback is used. Its FFmpeg backend always
 sets up RTSP over UDP, whatever **Stream transport** says, so install
 `libmpv-dev` and rebuild if you see this.
+
+### The SD card button does not appear in the recordings gallery
+
+The button only shows for connected cameras that offer the ONVIF Search and
+Replay services (Profile G). Many cameras, including most XMEye/Sofia models
+(ONVIF on port 8899), have an SD card but do not offer these services, so
+their recordings cannot be reached this way yet.
+
+### Recording or SD card downloads do not start
+
+Both run the `ffmpeg` command. Install it (see Dependencies) and make sure it is
+on the `PATH`, or put it beside the `onvifviewer` executable (on Windows,
+`ffmpeg.exe` beside `onvifviewer.exe`, which is where `windows/build.ps1
+-FfmpegExecutable` copies it).
 
 ## Attribution 
 Google Play and the Google Play logo are trademarks of Google LLC.

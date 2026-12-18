@@ -14,7 +14,8 @@ KDSoap built with a compatible toolchain.
 - KDSoap for Qt 6
 - Gettext
 - optional: KDSoapWSDiscoveryClient
-- optional at runtime: `ffmpeg.exe` for recording
+- optional at runtime: `ffmpeg.exe` for recording, gallery thumbnails and SD
+  card downloads
 
 All libraries in one build must use the same compiler and architecture. Do not
 mix MSVC and MinGW binaries.
