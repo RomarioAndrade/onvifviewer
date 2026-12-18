@@ -238,6 +238,73 @@ Kirigami.OverlaySheet {
             }
             Kirigami.Separator {
                 Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: i18n("Display")
+            }
+            ComboBox {
+                id: rotationCombo
+                Kirigami.FormData.label: i18n("Rotation:")
+                Layout.fillWidth: true
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+                textRole: "label"
+                valueRole: "angle"
+                // Corrects cameras mounted sideways or upside down. The angle
+                // is clockwise, matching the VideoOutput orientation.
+                model: [
+                    { label: i18n("0°"), angle: 0 },
+                    { label: i18n("90°"), angle: 90 },
+                    { label: i18n("180°"), angle: 180 },
+                    { label: i18n("270°"), angle: 270 }
+                ]
+                function syncSelection() {
+                    currentIndex = indexOfValue(selectedDevice ? selectedDevice.displayRotation : 0)
+                }
+                Component.onCompleted: syncSelection()
+                onActivated: {
+                    hasOtherSettingsChanged = true
+                    if (selectedDevice) {
+                        selectedDevice.displayRotation = currentValue
+                    }
+                }
+                Connections {
+                    target: selectedDevice
+                    function onDisplayRotationChanged() { rotationCombo.syncSelection() }
+                }
+                Connections {
+                    target: sheet
+                    function onVisibleChanged() { if (sheet.visible) rotationCombo.syncSelection() }
+                }
+            }
+            Switch {
+                Kirigami.FormData.label: i18n("Flip horizontally")
+                checked: selectedDevice ? selectedDevice.flipHorizontal : false
+                onToggled: {
+                    // toggled() is user interaction only; mark the change and
+                    // mirror it onto the camera so the stream updates live.
+                    hasOtherSettingsChanged = true
+                    if (selectedDevice) {
+                        selectedDevice.flipHorizontal = checked
+                    }
+                }
+            }
+            Switch {
+                Kirigami.FormData.label: i18n("Flip vertically")
+                checked: selectedDevice ? selectedDevice.flipVertical : false
+                onToggled: {
+                    hasOtherSettingsChanged = true
+                    if (selectedDevice) {
+                        selectedDevice.flipVertical = checked
+                    }
+                }
+            }
+            Label {
+                text: i18n("Scroll to zoom and drag to pan. Each camera remembers its zoom and position.")
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 20
+                opacity: 0.7
+            }
+            Kirigami.Separator {
+                Kirigami.FormData.isSection: true
                 Kirigami.FormData.label: i18n("Recording (all cameras)")
                 visible: !sheet.isSofia
             }

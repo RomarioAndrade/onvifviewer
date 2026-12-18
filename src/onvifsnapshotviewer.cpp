@@ -33,12 +33,47 @@ OnvifSnapshotViewer::~OnvifSnapshotViewer()
 
 void OnvifSnapshotViewer::paint(QPainter* painter)
 {
-    if (m_downloader) {
-        const QPixmap& snapshot = m_downloader->snapshot();
-        int heightPixmap = (int)(width() / aspectRatio());
-        int y = ((int)height() - heightPixmap) / 2;
-        painter->drawPixmap(0, y, (int)width(), heightPixmap, snapshot);
+    if (!m_downloader) {
+        return;
     }
+    const QPixmap& snapshot = m_downloader->snapshot();
+    if (snapshot.isNull()) {
+        return;
+    }
+
+    // Fit the snapshot inside the item, keeping its aspect ratio. A quarter
+    // turn transposes the aspect ratio, so compute the final size first and
+    // then draw the unrotated pixmap into the correspondingly swapped rect.
+    const bool transposed = (m_displayRotation % 180) != 0;
+    const qreal imageAspect = qreal(snapshot.width()) / snapshot.height();
+    const qreal effectiveAspect = transposed ? 1.0 / imageAspect : imageAspect;
+
+    qreal targetWidth = width();
+    qreal targetHeight = targetWidth / effectiveAspect;
+    if (targetHeight > height()) {
+        targetHeight = height();
+        targetWidth = targetHeight * effectiveAspect;
+    }
+
+    const qreal zoom = qMax(1.0, m_zoomFactor);
+    const qreal drawWidth = (transposed ? targetHeight : targetWidth) * zoom;
+    const qreal drawHeight = (transposed ? targetWidth : targetHeight) * zoom;
+    // Only allow panning when the zoomed frame actually covers the view;
+    // otherwise keep it centred so panning cannot reveal extra background.
+    const qreal maxPanX = qMax(0.0, (targetWidth * zoom - width()) / 2.0);
+    const qreal maxPanY = qMax(0.0, (targetHeight * zoom - height()) / 2.0);
+
+    painter->save();
+    painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+    painter->translate(width() / 2.0 + m_panX * maxPanX,
+                       height() / 2.0 + m_panY * maxPanY);
+    // Flips are applied after the rotation, mirroring the live stream where
+    // the VideoOutput is mirrored in screen coordinates.
+    painter->scale(m_flipHorizontal ? -1 : 1, m_flipVertical ? -1 : 1);
+    painter->rotate(m_displayRotation);
+    painter->drawPixmap(QRectF(-drawWidth / 2.0, -drawHeight / 2.0, drawWidth, drawHeight),
+                        snapshot, QRectF(snapshot.rect()));
+    painter->restore();
 }
 
 void OnvifSnapshotViewer::snapshotChanged(const QPixmap& snapshot)
@@ -71,6 +106,100 @@ void OnvifSnapshotViewer::updateAspectRatio(const qreal& aspectRatio)
 bool OnvifSnapshotViewer::isSnapShotAvailable() const
 {
     return m_downloader && !m_downloader->snapshot().isNull();
+}
+
+int OnvifSnapshotViewer::displayRotation() const
+{
+    return m_displayRotation;
+}
+
+void OnvifSnapshotViewer::setDisplayRotation(int displayRotation)
+{
+    int normalized = ((displayRotation % 360) + 360) % 360;
+    if (normalized % 90 != 0 || m_displayRotation == normalized) {
+        return;
+    }
+    m_displayRotation = normalized;
+    update();
+    emit displayRotationChanged(m_displayRotation);
+}
+
+bool OnvifSnapshotViewer::flipHorizontal() const
+{
+    return m_flipHorizontal;
+}
+
+void OnvifSnapshotViewer::setFlipHorizontal(bool flipHorizontal)
+{
+    if (m_flipHorizontal == flipHorizontal) {
+        return;
+    }
+    m_flipHorizontal = flipHorizontal;
+    update();
+    emit flipHorizontalChanged(m_flipHorizontal);
+}
+
+bool OnvifSnapshotViewer::flipVertical() const
+{
+    return m_flipVertical;
+}
+
+void OnvifSnapshotViewer::setFlipVertical(bool flipVertical)
+{
+    if (m_flipVertical == flipVertical) {
+        return;
+    }
+    m_flipVertical = flipVertical;
+    update();
+    emit flipVerticalChanged(m_flipVertical);
+}
+
+qreal OnvifSnapshotViewer::zoomFactor() const
+{
+    return m_zoomFactor;
+}
+
+void OnvifSnapshotViewer::setZoomFactor(qreal zoomFactor)
+{
+    const qreal clamped = qBound(1.0, zoomFactor, 8.0);
+    if (qFuzzyCompare(m_zoomFactor, clamped)) {
+        return;
+    }
+    m_zoomFactor = clamped;
+    update();
+    emit zoomFactorChanged(m_zoomFactor);
+}
+
+qreal OnvifSnapshotViewer::panX() const
+{
+    return m_panX;
+}
+
+void OnvifSnapshotViewer::setPanX(qreal panX)
+{
+    const qreal clamped = qBound(-1.0, panX, 1.0);
+    if (qFuzzyCompare(m_panX, clamped)) {
+        return;
+    }
+    m_panX = clamped;
+    update();
+    emit panXChanged(m_panX);
+}
+
+qreal OnvifSnapshotViewer::panY() const
+{
+    return m_panY;
+}
+
+void OnvifSnapshotViewer::setPanY(qreal panY)
+{
+    const qreal clamped = qBound(-1.0, panY, 1.0);
+    if (qFuzzyCompare(m_panY, clamped)) {
+        return;
+    }
+    m_panY = clamped;
+    update();
+    emit panYChanged(m_panY);
 }
 
 int OnvifSnapshotViewer::interval() const
