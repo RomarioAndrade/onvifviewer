@@ -246,6 +246,18 @@ void OnvifDeviceManager::removeDevice(int i)
     device->deleteLater();
 }
 
+void OnvifDeviceManager::moveDevice(int from, int to)
+{
+    const int count = static_cast<int>(m_deviceList.size());
+    if (from < 0 || from >= count || to < 0 || to >= count || from == to) {
+        return;
+    }
+    emit deviceAboutToBeMoved(from, to);
+    m_deviceList.move(from, to);
+    emit deviceMoved(from, to);
+    scheduleSaveDevices();
+}
+
 int OnvifDeviceManager::indexOf(OnvifDevice* device)
 {
     return m_deviceList.indexOf(device);
