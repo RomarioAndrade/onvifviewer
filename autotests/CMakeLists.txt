@@ -40,3 +40,15 @@ target_include_directories(sdcardrecordingsmodeltest PRIVATE ../src)
 find_package(Qt6 REQUIRED COMPONENTS Gui)
 target_link_libraries(sdcardrecordingsmodeltest libOnvifConnect Qt6::Test Qt6::Network Qt6::Gui)
 add_test(NAME sdcardrecordingsmodeltest COMMAND sdcardrecordingsmodeltest)
+
+# Camera reordering moves model rows instead of resetting the model.
+add_executable(onvifdevicemanagermodeltest onvifdevicemanagermodeltest.cpp
+    ../src/onvifdevicemanager.cpp ../src/onvifdevicemanagermodel.cpp
+    ../src/onvifdevice.cpp ../src/onvifrecorder.cpp ../src/onvifsnapshotdownloader.cpp)
+target_include_directories(onvifdevicemanagermodeltest PRIVATE ../src)
+find_package(Qt6 REQUIRED COMPONENTS Qml)
+target_link_libraries(onvifdevicemanagermodeltest libOnvifConnect Qt6::Test Qt6::Network Qt6::Gui Qt6::Qml)
+if(KF6XmlGui_FOUND)
+    target_link_libraries(onvifdevicemanagermodeltest KF6::XmlGui KF6::CoreAddons)
+endif()
+add_test(NAME onvifdevicemanagermodeltest COMMAND onvifdevicemanagermodeltest)

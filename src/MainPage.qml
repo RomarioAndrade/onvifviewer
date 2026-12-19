@@ -73,33 +73,62 @@ Kirigami.Page {
                 }
 
                 ListView {
+                    id: cameraList
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
                     model: deviceManagerModel
-                    delegate: QQC2.ItemDelegate {
+                    moveDisplaced: Transition {
+                        YAnimator {
+                            duration: Kirigami.Units.longDuration
+                            easing.type: Easing.InOutQuad
+                        }
+                    }
+                    // The drag handle moves the ItemDelegate itself, so it
+                    // must sit inside the actual delegate, not be it.
+                    delegate: Item {
                         width: ListView.view.width
-                        highlighted: model.index === selectedIndex
-                        onClicked: selectedIndex = model.index
-                        contentItem: RowLayout {
-                            spacing: Kirigami.Units.smallSpacing
-                            Kirigami.Icon {
-                                source: "camera-video"
-                                implicitWidth: Kirigami.Units.iconSizes.smallMedium
-                                implicitHeight: Kirigami.Units.iconSizes.smallMedium
-                            }
-                            QQC2.Label {
-                                text: model.deviceName || i18n("Camera %1", model.index + 1)
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-                            Rectangle {
-                                implicitWidth: Math.round(Kirigami.Units.gridUnit * 0.5)
-                                implicitHeight: implicitWidth
-                                radius: width / 2
-                                color: model.errorString ? Kirigami.Theme.negativeTextColor
-                                     : String(model.device.streamUri).length > 0 ? Kirigami.Theme.positiveTextColor
-                                     : Kirigami.Theme.neutralTextColor
+                        implicitHeight: cameraItem.implicitHeight
+
+                        QQC2.ItemDelegate {
+                            id: cameraItem
+                            width: parent.width
+                            highlighted: model.index === selectedIndex
+                            onClicked: selectedIndex = model.index
+                            contentItem: RowLayout {
+                                spacing: Kirigami.Units.smallSpacing
+                                // Drag to reorder the cameras; the grid and
+                                // the saved order follow the list.
+                                Kirigami.ListItemDragHandle {
+                                    listItem: cameraItem
+                                    listView: cameraList
+                                    visible: cameraList.count > 1
+                                    onMoveRequested: (oldIndex, newIndex) => {
+                                        // Keep the same camera selected after
+                                        // the indices shift.
+                                        const keep = selectedDevice
+                                        deviceManager.moveDevice(oldIndex, newIndex)
+                                        selectedIndex = keep ? deviceManager.indexOf(keep) : -1
+                                    }
+                                }
+                                Kirigami.Icon {
+                                    source: "camera-video"
+                                    implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                                    implicitHeight: Kirigami.Units.iconSizes.smallMedium
+                                }
+                                QQC2.Label {
+                                    text: model.deviceName || i18n("Camera %1", model.index + 1)
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+                                Rectangle {
+                                    implicitWidth: Math.round(Kirigami.Units.gridUnit * 0.5)
+                                    implicitHeight: implicitWidth
+                                    radius: width / 2
+                                    color: model.errorString ? Kirigami.Theme.negativeTextColor
+                                         : String(model.device.streamUri).length > 0 ? Kirigami.Theme.positiveTextColor
+                                         : Kirigami.Theme.neutralTextColor
+                                }
                             }
                         }
                     }

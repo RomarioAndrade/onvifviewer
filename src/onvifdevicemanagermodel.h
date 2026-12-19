@@ -36,6 +36,8 @@ public:
 
 private slots:
     void deviceListChanged();
+    void deviceAboutToBeMoved(int from, int to);
+    void deviceMoved();
     void deviceChanged();
 
 private:

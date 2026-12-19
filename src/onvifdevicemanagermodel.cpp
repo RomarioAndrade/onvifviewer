@@ -26,6 +26,8 @@ OnvifDeviceManagerModel::OnvifDeviceManagerModel(const OnvifDeviceManager* devic
     m_deviceManager(deviceManager)
 {
     connect(m_deviceManager, &OnvifDeviceManager::deviceListChanged, this, &OnvifDeviceManagerModel::deviceListChanged);
+    connect(m_deviceManager, &OnvifDeviceManager::deviceAboutToBeMoved, this, &OnvifDeviceManagerModel::deviceAboutToBeMoved);
+    connect(m_deviceManager, &OnvifDeviceManager::deviceMoved, this, &OnvifDeviceManagerModel::deviceMoved);
     deviceListChanged();
 }
 
@@ -86,7 +88,9 @@ void OnvifDeviceManagerModel::deviceListChanged()
         for (int i = 0; i < metaObject->propertyCount(); i++) {
             const QMetaProperty& prop = metaObject->property(i);
             if (prop.hasNotifySignal()) {
-                connect(device, prop.notifySignal(), this, targetSlot);
+                // Unique: this runs on every list change and would otherwise
+                // stack duplicate connections on the devices already listed.
+                connect(device, prop.notifySignal(), this, targetSlot, Qt::UniqueConnection);
             }
         }
     }
@@ -100,4 +104,16 @@ void OnvifDeviceManagerModel::deviceChanged()
 
     int i = m_deviceManager->deviceList().indexOf(device);
     emit dataChanged(index(i), index(i));
+}
+
+void OnvifDeviceManagerModel::deviceAboutToBeMoved(int from, int to)
+{
+    // beginMoveRows takes the destination as the row to insert before, which
+    // for a downward move is one past the target index.
+    beginMoveRows(QModelIndex(), from, from, QModelIndex(), to > from ? to + 1 : to);
+}
+
+void OnvifDeviceManagerModel::deviceMoved()
+{
+    endMoveRows();
 }

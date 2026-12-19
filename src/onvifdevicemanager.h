@@ -47,6 +47,9 @@ public:
     Q_INVOKABLE int appendDevice();
     Q_INVOKABLE void removeDevice(int i);
     Q_INVOKABLE int indexOf(OnvifDevice* device);
+    // Moves a camera to another position in the list (sidebar drag and
+    // drop); the grid and the saved order follow.
+    Q_INVOKABLE void moveDevice(int from, int to);
     int size();
 
     QString recordingFolder() const;
@@ -63,6 +66,10 @@ public:
 
 signals:
     void deviceListChanged(const QList<OnvifDevice*>& deviceList);
+    // A move keeps every device, so views move their rows instead of
+    // resetting (which would restart every video stream).
+    void deviceAboutToBeMoved(int from, int to);
+    void deviceMoved(int from, int to);
     void recordingFolderChanged(const QString& recordingFolder);
     void recordingSegmentMinutesChanged(int recordingSegmentMinutes);
     void recordSubstreamChanged(bool recordSubstream);

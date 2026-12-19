@@ -938,6 +938,32 @@ void OnvifDevice::setPreferContinuousMove(bool preferContinuousMove)
     }
 }
 
+bool OnvifDevice::invertPan() const
+{
+    return m_invertPan;
+}
+
+void OnvifDevice::setInvertPan(bool invertPan)
+{
+    if (m_invertPan != invertPan) {
+        m_invertPan = invertPan;
+        emit invertPanChanged(m_invertPan);
+    }
+}
+
+bool OnvifDevice::invertTilt() const
+{
+    return m_invertTilt;
+}
+
+void OnvifDevice::setInvertTilt(bool invertTilt)
+{
+    if (m_invertTilt != invertTilt) {
+        m_invertTilt = invertTilt;
+        emit invertTiltChanged(m_invertTilt);
+    }
+}
+
 void OnvifDevice::deviceInformationAvailable(const OnvifDeviceInformation& deviceInformation)
 {
     connectionRestored();
@@ -1147,6 +1173,12 @@ void OnvifDevice::sofiaPtz(const QString& command, bool hold)
 
 void OnvifDevice::ptzMove(float xFraction, float yFraction)
 {
+    if (m_invertPan) {
+        xFraction = -xFraction;
+    }
+    if (m_invertTilt) {
+        yFraction = -yFraction;
+    }
     if (isSofia()) {
         QString dir;
         if (yFraction > 0) {
@@ -1176,6 +1208,12 @@ void OnvifDevice::ptzMove(float xFraction, float yFraction)
 
 void OnvifDevice::ptzStartMove(float xFraction, float yFraction)
 {
+    if (m_invertPan) {
+        xFraction = -xFraction;
+    }
+    if (m_invertTilt) {
+        yFraction = -yFraction;
+    }
     if (isSofia()) {
         QString dir;
         if (yFraction > 0) {
