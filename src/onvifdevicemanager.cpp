@@ -128,6 +128,8 @@ void OnvifDeviceManager::loadDevices()
         device->setUserName(settings.value("userName").toString());
         device->setPassword(settings.value("password").toString());
         device->setPreferContinuousMove(settings.value("preferContinuousMove").toBool());
+        device->setInvertPan(settings.value("invertPan", false).toBool());
+        device->setInvertTilt(settings.value("invertTilt", false).toBool());
         device->setPreferredVideoStreamProtocol(settings.value("preferredVideoStreamProtocol").toString());
         device->setManualStreamUri(settings.value("manualStreamUri").toString());
         device->setShowInMosaic(settings.value("showInMosaic").toBool());
@@ -179,6 +181,8 @@ void OnvifDeviceManager::savePersistedDevices()
         settings.setValue("userName", device->userName());
         settings.setValue("password", device->password());
         settings.setValue("preferContinuousMove", device->preferContinuousMove());
+        settings.setValue("invertPan", device->invertPan());
+        settings.setValue("invertTilt", device->invertTilt());
         settings.setValue("preferredVideoStreamProtocol", device->preferredVideoStreamProtocol());
         settings.setValue("manualStreamUri", device->manualStreamUri());
         settings.setValue("showInMosaic", device->showInMosaic());

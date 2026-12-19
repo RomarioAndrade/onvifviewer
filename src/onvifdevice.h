@@ -43,6 +43,10 @@ class OnvifDevice : public QObject
     Q_PROPERTY(QString userName READ userName WRITE setUserName NOTIFY userNameChanged)
     Q_PROPERTY(QString password READ password WRITE setPassword NOTIFY passwordChanged)
     Q_PROPERTY(bool preferContinuousMove READ preferContinuousMove WRITE setPreferContinuousMove NOTIFY preferContinuousMoveChanged)
+    // Reverse the PTZ direction per axis, for cameras mounted upside down or
+    // whose firmware moves the opposite way from the arrow pressed.
+    Q_PROPERTY(bool invertPan READ invertPan WRITE setInvertPan NOTIFY invertPanChanged)
+    Q_PROPERTY(bool invertTilt READ invertTilt WRITE setInvertTilt NOTIFY invertTiltChanged)
     Q_PROPERTY(QString preferredVideoStreamProtocol READ preferredVideoStreamProtocol WRITE setPreferredVideoStreamProtocol NOTIFY preferredVideoStreamProtocolChanged)
     Q_PROPERTY(QString manualStreamUri READ manualStreamUri WRITE setManualStreamUri NOTIFY manualStreamUriChanged)
     Q_PROPERTY(bool showInMosaic READ showInMosaic WRITE setShowInMosaic NOTIFY showInMosaicChanged)
@@ -126,6 +130,11 @@ public:
     bool preferContinuousMove() const;
     void setPreferContinuousMove(bool preferContinuousMove);
 
+    bool invertPan() const;
+    void setInvertPan(bool invertPan);
+    bool invertTilt() const;
+    void setInvertTilt(bool invertTilt);
+
     QString preferredVideoStreamProtocol() const;
     void setPreferredVideoStreamProtocol(const QString& preferredVideoStreamProtocol);
 
@@ -198,6 +207,8 @@ signals:
     void userNameChanged(const QString& userName);
     void passwordChanged(const QString& password);
     void preferContinuousMoveChanged(bool preferContinuousMove);
+    void invertPanChanged(bool invertPan);
+    void invertTiltChanged(bool invertTilt);
     void preferredVideoStreamProtocolChanged(const QString& preferredVideoStreamProtocol);
     void manualStreamUriChanged(const QString& manualStreamUri);
     void showInMosaicChanged(bool showInMosaic);
@@ -277,6 +288,8 @@ private:
     QString m_userName;
     QString m_password;
     bool m_preferContinuousMove;
+    bool m_invertPan = false;
+    bool m_invertTilt = false;
     QString m_preferredVideoStreamProtocol;
     QString m_manualStreamUri;
     bool m_showInMosaic = false;

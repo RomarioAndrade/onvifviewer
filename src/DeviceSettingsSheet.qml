@@ -367,6 +367,34 @@ Kirigami.OverlaySheet {
                     }
                 }
             }
+            Kirigami.Separator {
+                Kirigami.FormData.isSection: true
+                Kirigami.FormData.label: i18n("Pan and tilt")
+                visible: ptzInvertPan.visible
+            }
+            Switch {
+                id: ptzInvertPan
+                Kirigami.FormData.label: i18n("Invert left/right")
+                visible: selectedDevice ? selectedDevice.isPanTiltSupported : false
+                checked: selectedDevice ? selectedDevice.invertPan : false
+                onToggled: {
+                    hasOtherSettingsChanged = true
+                    if (selectedDevice) {
+                        selectedDevice.invertPan = checked
+                    }
+                }
+            }
+            Switch {
+                Kirigami.FormData.label: i18n("Invert up/down")
+                visible: ptzInvertPan.visible
+                checked: selectedDevice ? selectedDevice.invertTilt : false
+                onToggled: {
+                    hasOtherSettingsChanged = true
+                    if (selectedDevice) {
+                        selectedDevice.invertTilt = checked
+                    }
+                }
+            }
         }
         Button {
             text: i18n("Create diagnostic report…")
